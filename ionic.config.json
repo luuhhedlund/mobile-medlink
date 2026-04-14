@@ -1,0 +1,7 @@
+{
+  "name": "medlink",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
