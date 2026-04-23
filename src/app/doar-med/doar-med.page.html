@@ -1,0 +1,173 @@
+<ion-content class="doar-content" [fullscreen]="true">
+  <div class="hero-section">
+    <ion-icon name="medkit-outline" class="hero-icon"></ion-icon>
+    <h1>Doar Medicamento</h1>
+    <p>Preencha os dados com atenção. Medicamentos fora da validade ou violados não serão aceitos.</p>
+  </div>
+
+  <div class="form-section">
+    <ion-card class="form-card">
+      <ion-card-content>
+        <form (ngSubmit)="enviarDoacao()">
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">Nome do medicamento *</ion-label>
+            <ion-input [(ngModel)]="doacao.nomeMedicamento" name="nomeMedicamento" required></ion-input>
+          </ion-item>
+
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">Princípio ativo *</ion-label>
+            <ion-input [(ngModel)]="doacao.principioAtivo" name="principioAtivo" required></ion-input>
+          </ion-item>
+
+          <ion-grid>
+            <ion-row>
+              <ion-col size="6">
+                <ion-item lines="full" class="form-item">
+                  <ion-label position="stacked">Concentração (ex: 500mg)</ion-label>
+                  <ion-input [(ngModel)]="doacao.concentracao" name="concentracao"></ion-input>
+                </ion-item>
+              </ion-col>
+              <ion-col size="6">
+                <ion-item lines="full" class="form-item">
+                  <ion-label position="stacked">Forma farmacêutica</ion-label>
+                  <ion-select [(ngModel)]="doacao.formaFarmaceutica" name="formaFarmaceutica" interface="popover">
+                    <ion-select-option value="comprimido">Comprimido</ion-select-option>
+                    <ion-select-option value="cápsula">Cápsula</ion-select-option>
+                    <ion-select-option value="solução">Solução</ion-select-option>
+                    <ion-select-option value="suspensão">Suspensão</ion-select-option>
+                    <ion-select-option value="pomada">Pomada</ion-select-option>
+                    <ion-select-option value="creme">Creme</ion-select-option>
+                    <ion-select-option value="inalador">Inalador</ion-select-option>
+                    <ion-select-option value="outro">Outro</ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+
+          <ion-grid>
+            <ion-row>
+              <ion-col size="6">
+                <ion-item lines="full" class="form-item">
+                  <ion-label position="stacked">Laboratório</ion-label>
+                  <ion-input [(ngModel)]="doacao.laboratorio" name="laboratorio"></ion-input>
+                </ion-item>
+              </ion-col>
+              <ion-col size="6">
+                <ion-item lines="full" class="form-item">
+                  <ion-label position="stacked">Categoria</ion-label>
+                  <ion-select [(ngModel)]="doacao.categoria" name="categoria" interface="popover">
+                    <ion-select-option *ngFor="let cat of categorias" [value]="cat">{{ cat }}</ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+
+          <ion-grid>
+            <ion-row>
+              <ion-col size="6">
+                <ion-item lines="full" class="form-item">
+                  <ion-label position="stacked">Tarja</ion-label>
+                  <ion-select [(ngModel)]="doacao.tarja" name="tarja" interface="popover">
+                    <ion-select-option *ngFor="let t of tarjas" [value]="t">{{ t }}</ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+              <ion-col size="6">
+                <ion-item lines="full" class="form-item">
+                  <ion-label position="stacked">Quantidade *</ion-label>
+                  <ion-input type="number" [(ngModel)]="doacao.quantidade" name="quantidade" required></ion-input>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">Data de validade *</ion-label>
+            <ion-datetime
+              [(ngModel)]="doacao.validade"
+              name="validade"
+              presentation="date"
+              [min]="minDate"
+              required>
+            </ion-datetime>
+          </ion-item>
+
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">Descrição do medicamento</ion-label>
+            <ion-textarea [(ngModel)]="doacao.descricao" name="descricao" rows="2" placeholder="Informações adicionais sobre o medicamento..."></ion-textarea>
+          </ion-item>
+
+          <ion-item lines="full" class="form-item">
+            <ion-icon name="location-outline" slot="start" class="input-icon"></ion-icon>
+            <ion-label position="stacked">Endereço do doador *</ion-label>
+            <ion-input [(ngModel)]="doacao.enderecoDoador" name="enderecoDoador" required></ion-input>
+          </ion-item>
+
+          <div class="section-subtitle">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            <ion-text>Condições do medicamento *</ion-text>
+          </div>
+          <ion-item lines="full" class="form-item">
+            <ion-checkbox [(ngModel)]="doacao.lacrado" name="lacrado" slot="start"></ion-checkbox>
+            <ion-label>Medicamento lacrado</ion-label>
+          </ion-item>
+          <ion-item lines="full" class="form-item">
+            <ion-checkbox [(ngModel)]="doacao.embalagemOriginal" name="embalagemOriginal" slot="start"></ion-checkbox>
+            <ion-label>Embalagem original</ion-label>
+          </ion-item>
+
+          <div class="section-subtitle">
+            <ion-icon name="camera-outline"></ion-icon>
+            <ion-text>Foto do medicamento * (obrigatória)</ion-text>
+          </div>
+          <div class="upload-area">
+            <input type="file" accept="image/*" (change)="uploadFoto($event)" id="fotoInput" hidden>
+            <ion-button fill="outline" shape="round" (click)="abrirInputFoto()">
+              <ion-icon slot="start" name="camera-outline"></ion-icon>
+              Selecionar imagem
+            </ion-button>
+            <div *ngIf="doacao.fotoMedicamento" class="file-info">
+              <ion-icon name="checkmark-circle-outline" color="success"></ion-icon>
+              <span>{{ doacao.fotoMedicamento }}</span>
+            </div>
+            <div *ngIf="doacao.fotoUrl" class="image-preview">
+              <img [src]="doacao.fotoUrl" alt="Preview">
+            </div>
+          </div>
+
+          <ion-card class="rules-card">
+            <ion-card-content>
+              <div class="rules-header">
+                <ion-icon name="warning-outline"></ion-icon>
+                <ion-text>Regras importantes</ion-text>
+              </div>
+              <ul class="rules-list">
+                <li>Não aceitamos medicamentos abertos ou violados.</li>
+                <li>Não aceitamos medicamentos fora da data de validade.</li>
+                <li>A embalagem original deve estar íntegra.</li>
+                <li>Medicamentos controlados exigem receita médica no momento da doação.</li>
+                <li>O doador é responsável pela veracidade das informações.</li>
+              </ul>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-button expand="block" shape="round" class="submit-btn" type="submit">
+            <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+            Cadastrar Doação
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <ion-alert
+    [isOpen]="showAlert"
+    header="MedLink"
+    [message]="alertMessage"
+    [buttons]="['OK']"
+    (didDismiss)="showAlert = false">
+  </ion-alert>
+
+</ion-content>

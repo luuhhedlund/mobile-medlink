@@ -7,30 +7,83 @@ export const routes: Routes = [
     component: TabsPage,
     children: [
       {
-        path: 'tab1',
+        path: 'home',
         loadComponent: () =>
-          import('../tab1/tab1.page').then((m) => m.Tab1Page),
+          import('../home/home.page').then((m) => m.HomePage),
       },
       {
-        path: 'tab2',
+        path: 'login',
         loadComponent: () =>
-          import('../tab2/tab2.page').then((m) => m.Tab2Page),
+          import('../login/login.page').then((m) => m.LoginPage),
       },
       {
-        path: 'tab3',
+        path: 'medicamentos',
         loadComponent: () =>
-          import('../tab3/tab3.page').then((m) => m.Tab3Page),
+          import('../medicamentos/medicamentos.page').then((m) => m.MedicamentosPage),
       },
+
+      {
+        path: 'cadastro',
+        loadComponent: () =>
+          import('../cadastro/cadastro.page').then((m) => m.CadastroPage),
+      },
+      {
+        path: 'detalhes-med/:id',
+        loadComponent: () =>
+          import('../detalhes-med/detalhes-med.page').then((m) => m.DetalhesMedPage),
+      },
+      {
+        path: 'doar-med',
+        loadComponent: () =>
+          import('../doar-med/doar-med.page').then((m) => m.DoarMedPage),
+      },
+      {
+        path: 'admin',
+        loadComponent: () =>
+          import('../admin/admin.page').then((m) => m.AdminPage),
+      },
+
+      {
+        path: 'contato',
+        loadComponent: () =>
+          import('../contato/contato.page').then((m) => m.ContatoPage),
+      },
+
+      {
+        path: 'ajuda',
+        loadComponent: () =>
+          import('../ajuda/ajuda.page').then((m) => m.AjudaPage),
+      },
+
+      {
+        path: 'parceiro',
+        loadComponent: () =>
+          import('../parceiro/parceiro.page').then((m) => m.ParceiroPage),
+      },
+
+      {
+        path: 'config',
+        loadComponent: () =>
+          import('../config/config.page').then((m) => m.ConfigPage),
+      },
+
+      {
+        path: 'perfil',
+        loadComponent: () =>
+          import('../perfil/perfil.page').then((m) => m.PerfilPage),
+      },
+
       {
         path: '',
-        redirectTo: '/tabs/tab1',
+        redirectTo: 'home',
         pathMatch: 'full',
       },
     ],
   },
+
   {
     path: '',
-    redirectTo: '/tabs/tab1',
+    redirectTo: '/tabs/home',
     pathMatch: 'full',
   },
 ];

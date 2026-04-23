@@ -1,0 +1,104 @@
+<ion-content class="ajuda-content" [fullscreen]="true">
+  <div class="hero-section">
+    <ion-icon name="help-circle-outline" class="hero-icon"></ion-icon>
+    <h1>Central de Ajuda</h1>
+    <p>Dicas e orientações para você</p>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <ion-icon name="medkit-outline"></ion-icon>
+      <h3>Uso correto de medicamentos</h3>
+    </div>
+    <ion-grid fixed>
+      <ion-row>
+        <ion-col size="12" size-md="6" *ngFor="let dica of dicas">
+          <ion-card class="dica-card">
+            <ion-card-content>
+              <div class="dica-icon">
+                <ion-icon [name]="dica.icone"></ion-icon>
+              </div>
+              <h4>{{ dica.titulo }}</h4>
+              <p>{{ dica.descricao }}</p>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <ion-icon name="shield-checkmark-outline"></ion-icon>
+      <h3>Boas práticas em medicamentos</h3>
+    </div>
+    <ion-grid fixed>
+      <ion-row>
+        <ion-col size="12" size-md="4" *ngFor="let pratica of boasPraticas">
+          <ion-card class="dica-card">
+            <ion-card-content>
+              <div class="dica-icon">
+                <ion-icon [name]="pratica.icone"></ion-icon>
+              </div>
+              <h4>{{ pratica.titulo }}</h4>
+              <p>{{ pratica.descricao }}</p>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <ion-icon name="information-circle-outline"></ion-icon>
+      <h3>Sobre o MedLink</h3>
+    </div>
+    <ion-card class="info-card">
+      <ion-card-content>
+        <div class="info-list">
+          <div class="info-item" *ngFor="let item of infoApp">
+            <ion-icon [name]="item.icone" class="check-icon"></ion-icon>
+            <span>{{ item.texto }}</span>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <ion-icon name="document-text-outline"></ion-icon>
+      <h3>Termos legais</h3>
+    </div>
+    <ion-card class="legal-card">
+      <ion-card-content>
+        <div class="legal-item" (click)="abrirTermos()">
+          <ion-icon name="document-text-outline"></ion-icon>
+          <div>
+            <h4>Termos de uso</h4>
+            <p>Condições gerais para utilização da plataforma MedLink.</p>
+          </div>
+          <ion-icon name="arrow-forward-outline" class="arrow-icon"></ion-icon>
+        </div>
+        <div class="legal-item" (click)="abrirPolitica()">
+          <ion-icon name="lock-closed-outline"></ion-icon>
+          <div>
+            <h4>Política de privacidade</h4>
+            <p>Como coletamos, usamos e protegemos seus dados.</p>
+          </div>
+          <ion-icon name="arrow-forward-outline" class="arrow-icon"></ion-icon>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <div class="contact-button-container">
+    <ion-button expand="block" shape="round" class="contact-btn" (click)="irParaContato()">
+      <ion-icon slot="start" name="chatbubble-outline"></ion-icon>
+      Fale conosco
+    </ion-button>
+    <p class="helper-text">Precisa de mais ajuda? Nossa equipe está disponível.</p>
+  </div>
+  
+</ion-content>

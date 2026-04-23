@@ -1,0 +1,50 @@
+<ion-content class="login-content" [fullscreen]="true">
+  <div class="background-overlay"></div>
+  <div class="hero-section">
+    <div class="logo-container">
+    </div>
+    <h1>Bem-vindo de volta</h1>
+    <p>Entre para continuar sua jornada de solidariedade</p>
+  </div>
+
+  <ion-card class="login-card">
+    <ion-card-content>
+      <form (ngSubmit)="fazerLogin()">
+        <div class="input-container">
+          <ion-item lines="none" class="form-item">
+            <ion-icon name="mail-outline" slot="start" class="input-icon"></ion-icon>
+            <ion-label position="stacked">E-mail</ion-label>
+            <ion-input type="email" [(ngModel)]="email" name="email" required></ion-input>
+          </ion-item>
+        </div>
+
+        <div class="input-container">
+          <ion-item lines="none" class="form-item">
+            <ion-icon name="lock-closed-outline" slot="start" class="input-icon"></ion-icon>
+            <ion-label position="stacked">Senha</ion-label>
+            <ion-input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="senha" name="senha" required></ion-input>
+            <ion-icon slot="end" [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" class="eye-icon" (click)="togglePassword()"></ion-icon>
+          </ion-item>
+        </div>
+
+        <div class="forgot-password">
+          <ion-text color="medium">Esqueceu a senha?</ion-text>
+        </div>
+
+        <ion-button expand="block" shape="round" class="login-btn" type="submit">
+          <ion-icon slot="start" name="log-in-outline"></ion-icon>
+          Entrar
+        </ion-button>
+
+        <div class="divider">
+          <span>ou</span>
+        </div>
+
+        <ion-button expand="block" shape="round" fill="outline" class="register-btn" (click)="cadastrar()">
+          <ion-icon slot="start" name="person-add-outline"></ion-icon>
+          Criar nova conta
+        </ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

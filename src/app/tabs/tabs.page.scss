@@ -1,1 +1,200 @@
+:host {
+  --verde-escuro: #5AA946;
+  --verde-medio: #73BF5E;
+  --verde-claro: #8DD475;
+  --verde-mais-claro: #A6EA8D;
+  --verde-pastel: #BFFFA4;
 
+  --header-bg: rgba(255, 255, 255, 0.92);
+  --menu-bg: rgba(255, 255, 255, 0.98);
+  --tab-bar-bg: rgba(191, 255, 164, 0.25);
+  --tab-icon-inactive: #4a6b3f;
+  --tab-icon-active: var(--verde-escuro);
+  --tab-indicator: linear-gradient(90deg, var(--verde-escuro), var(--verde-claro));
+  --tab-label-gradient: linear-gradient(135deg, var(--verde-escuro), var(--verde-medio));
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+ion-tabs {
+  height: 100%;
+}
+
+ion-router-outlet {
+  height: 100%;
+}
+
+.main-header {
+  --background: var(--header-bg);
+  --border-width: 0;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-sm);
+  padding: 4px 0;
+}
+
+.menu-icon-btn,
+.profile-icon-btn {
+  --padding-start: 8px;
+  --padding-end: 8px;
+}
+
+.menu-icon-btn ion-icon,
+.profile-icon-btn ion-icon {
+  font-size: 28px;
+  color: var(--verde-escuro);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.menu-icon-btn:hover ion-icon,
+.profile-icon-btn:hover ion-icon {
+  transform: scale(1.05);
+  color: var(--verde-medio);
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo {
+  height: 50px;
+  max-height: none; 
+}
+
+.logo:hover {
+  transform: scale(1.02);
+}
+
+.app-name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  background: var(--tab-label-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.3px;
+  text-shadow: var(--shadow-sm);
+}
+
+.custom-menu {
+  --background: var(--menu-bg);
+  --backdrop-opacity: 0.3;
+}
+
+.menu-header {
+  --background: var(--verde-escuro);
+  --color: white;
+  --min-height: 60px;
+  box-shadow: var(--shadow-sm);
+}
+
+.close-button {
+  --color: white;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --ripple-color: rgba(255,255,255,0.3);
+}
+
+.close-button ion-icon {
+  font-size: 24px;
+}
+
+.menu-content {
+  --background: var(--menu-bg);
+}
+
+.menu-content ion-list {
+  background: transparent;
+  padding: 20px 12px;
+}
+
+.menu-item {
+  --background: transparent;
+  --background-hover: rgba(93, 169, 70, 0.08);
+  --background-focused: rgba(93, 169, 70, 0.12);
+  --border-radius: 16px;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --inner-padding-end: 12px;
+  margin: 6px 0;
+  --color: var(--verde-escuro);
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.menu-item:hover {
+  transform: translateX(4px);
+}
+
+.menu-item ion-icon {
+  color: var(--verde-medio);
+  font-size: 22px;
+}
+
+.menu-item ion-label {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+ion-tab-bar.modern-tab-bar {
+  --background: transparent;
+  --border: none;
+  backdrop-filter: blur(20px);
+  background: transparent;
+  border-radius: 32px 32px 0 0;
+  margin: 0 16px 12px 16px;
+  box-shadow: none;
+  padding: 10px 0 14px 0;
+  height: 74px;
+  transition: all 0.3s ease;
+}
+
+ion-tab-button {
+  --color: var(--tab-icon-inactive);
+  --color-selected: var(--tab-icon-active);
+  --ripple-color: rgba(93, 169, 70, 0.25);
+  transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+}
+
+ion-tab-button ion-icon {
+  font-size: 28px;
+  transition: transform 0.25s ease, color 0.2s ease;
+}
+
+ion-tab-button ion-label {
+  font-weight: 600;
+  font-size: 12px;
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+  transition: all 0.2s ease;
+}
+
+ion-tab-button:hover ion-icon {
+  transform: translateY(-4px);
+  color: var(--verde-medio);
+}
+
+ion-tab-button.tab-selected {
+  background: rgba(90, 169, 70, 0.1);
+  border-radius: 20px;
+}
+
+ion-tab-button.tab-selected ion-icon {
+  transform: scale(1.1);
+  filter: drop-shadow(0 2px 6px rgba(93, 169, 70, 0.4));
+}
+
+ion-tab-button.tab-selected ion-label {
+  font-weight: 700;
+  background: var(--tab-label-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+ion-tab-button:hover::before {
+  width: 20px;
+  opacity: 0.5;
+}

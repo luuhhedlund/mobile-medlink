@@ -1,0 +1,217 @@
+:host {
+  --verde-escuro: #5AA946;
+  --verde-medio: #73BF5E;
+  --verde-claro: #8DD475;
+  --background-light: #F9FCF8;
+  --card-shadow: 0 12px 28px rgba(0, 0, 0, 0.05);
+}
+
+.parceiro-header {
+  --background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+}
+
+.parceiro-content {
+  --background: var(--background-light);
+}
+
+.hero-section {
+  text-align: center;
+  padding: 30px 20px 16px;
+  background: linear-gradient(135deg, rgba(90, 169, 70, 0.05), rgba(191, 255, 164, 0.1));
+  border-radius: 0 0 40px 40px;
+}
+
+.hero-icon {
+  font-size: 64px;
+  color: var(--verde-escuro);
+}
+
+.hero-section h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 8px 0;
+  color: #2c5a2a;
+}
+
+.hero-section p {
+  color: #5f7258;
+}
+
+.form-container {
+  padding: 16px;
+}
+
+.form-card {
+  border-radius: 32px;
+  box-shadow: var(--card-shadow);
+}
+
+.submit-btn {
+  --background: var(--verde-escuro);
+  --border-radius: 40px;
+  margin-top: 24px;
+  height: 52px;
+  font-weight: 600;
+}
+
+.section {
+  margin-top: 24px;
+  padding: 0 16px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.section-header ion-icon {
+  font-size: 28px;
+  color: var(--verde-escuro);
+  background: rgba(90, 169, 70, 0.12);
+  padding: 8px;
+  border-radius: 18px;
+}
+
+.section-header h3 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0;
+  color: #2c3e2a;
+}
+
+.section-description {
+  color: #5f7258;
+  font-size: 0.9rem;
+  margin-bottom: 20px;
+  margin-left: 48px;
+}
+
+.farmacia-card {
+  border-radius: 28px;
+  box-shadow: var(--card-shadow);
+  margin-bottom: 20px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.card-icon {
+  font-size: 32px;
+  color: var(--verde-escuro);
+}
+
+.card-header h2 {
+  flex: 1;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0;
+  color: #2c5a2a;
+}
+
+.avaliacao {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #f0f0f0;
+  padding: 4px 8px;
+  border-radius: 20px;
+}
+
+.star-icon {
+  color: #f5b042;
+  font-size: 14px;
+}
+
+.avaliacao span {
+  font-size: 0.8rem;
+  margin-left: 4px;
+}
+
+.info-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+  align-items: flex-start;
+}
+
+.info-row ion-icon {
+  font-size: 22px;
+  color: var(--verde-medio);
+  margin-top: 2px;
+}
+
+.info-row p {
+  margin: 0;
+  color: #2d3e2a;
+}
+
+.clickable {
+  color: var(--verde-escuro);
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.button-group {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.button-group ion-button {
+  flex: 1;
+  --border-radius: 40px;
+  text-transform: none;
+}
+
+.farmacias-list {
+  padding: 0 16px;
+  margin-bottom: 24px;
+}
+
+.form-section {
+  padding: 8px 16px 16px 16px;
+  background: #f5f7fa;
+  border-radius: 40px 40px 0 0;
+  margin-top: 8px;
+}
+
+.form-header {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.form-header ion-icon {
+  font-size: 48px;
+  color: var(--verde-escuro);
+  margin-bottom: 8px;
+}
+
+.form-header h3 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0;
+  color: #2c5a2a;
+}
+
+.form-header p {
+  color: #5f7258;
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+
+.form-card {
+  border-radius: 32px;
+  box-shadow: var(--card-shadow);
+  margin: 0;
+}
+

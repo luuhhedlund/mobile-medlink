@@ -1,0 +1,186 @@
+<ion-content class="detalhes-content" [fullscreen]="true" *ngIf="detalhes">
+  <div class="back-button-fixed">
+    <ion-button fill="clear" (click)="voltar()">
+      <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
+    </ion-button>
+  </div>
+
+  <div class="hero-image">
+    <img [src]="detalhes.imagem" [alt]="detalhes.nome" (error)="detalhes.imagem = 'assets/medicamentos/placeholder.png'" />
+  </div>
+
+  <div class="content-container">
+    <div class="title-section">
+      <h1>{{ detalhes.nome }}</h1>
+      <div class="chips">
+        <ion-chip color="success">{{ detalhes.concentracao }}</ion-chip>
+        <ion-chip color="medium">{{ detalhes.forma }}</ion-chip>
+        <ion-chip color="warning">{{ detalhes.tarja }}</ion-chip>
+      </div>
+    </div>
+
+    <ion-card class="info-card">
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="4">
+              <div class="info-item">
+                <ion-icon name="help-circle-outline"></ion-icon>
+                <div>
+                  <span class="label">Categoria</span>
+                  <p>{{ detalhes.categoria }}</p>
+                </div>
+              </div>
+            </ion-col>
+            <ion-col size="12" size-md="4">
+              <div class="info-item">
+                <ion-icon name="document-text-outline"></ion-icon>
+                <div>
+                  <span class="label">Receita</span>
+                  <p>{{ detalhes.receita ? 'Sim' : 'Não' }}</p>
+                </div>
+              </div>
+            </ion-col>
+            <ion-col size="12" size-md="4">
+              <div class="info-item">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <div>
+                  <span class="label">Validade</span>
+                  <p>{{ detalhes.validade }}</p>
+                </div>
+              </div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="info-card">
+      <ion-card-content>
+        <div class="section-title">
+          <ion-icon name="location-outline"></ion-icon>
+          <h3>Local de retirada</h3>
+        </div>
+        <p>{{ detalhes.ondeRetirar }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="info-card">
+      <ion-card-content>
+        <div class="section-title">
+          <ion-icon name="document-text-outline"></ion-icon>
+          <h3>Documentos necessários na retirada</h3>
+        </div>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="6" size-md="3">
+              <div class="doc-chip">
+                <ion-icon name="card-outline"></ion-icon>
+                <span>Identidade</span>
+              </div>
+            </ion-col>
+            <ion-col size="6" size-md="3">
+              <div class="doc-chip">
+                <ion-icon name="medkit-outline"></ion-icon>
+                <span>Receita</span>
+              </div>
+            </ion-col>
+            <ion-col size="6" size-md="3">
+              <div class="doc-chip">
+                <ion-icon name="medkit-outline"></ion-icon>
+                <span>Cartão SUS</span>
+              </div>
+            </ion-col>
+            <ion-col size="6" size-md="3">
+              <div class="doc-chip">
+                <ion-icon name="home-outline"></ion-icon>
+                <span>Comprovante residência</span>
+              </div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="action-buttons">
+      <ion-button fill="outline" shape="round" (click)="baixarBula()">
+        <ion-icon slot="start" name="download-outline"></ion-icon>
+        Baixar bula
+      </ion-button>
+      <ion-button fill="outline" shape="round" (click)="compartilhar()">
+        <ion-icon slot="start" name="share-social-outline"></ion-icon>
+        Compartilhar
+      </ion-button>
+    </div>
+
+    <ion-card class="info-card">
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="6">
+              <div class="info-item">
+                <ion-icon name="flask-outline"></ion-icon>
+                <div>
+                  <span class="label">Princípio ativo</span>
+                  <p>{{ detalhes.principioAtivo }}</p>
+                </div>
+              </div>
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <div class="info-item">
+                <ion-icon name="business-outline"></ion-icon>
+                <div>
+                  <span class="label">Laboratório</span>
+                  <p>{{ detalhes.laboratorio }}</p>
+                </div>
+              </div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="info-card">
+      <ion-card-content>
+        <div class="section-title">
+          <ion-icon name="medkit-outline"></ion-icon>
+          <h3>Indicação</h3>
+        </div>
+        <p>{{ detalhes.indicacao }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="info-card warning">
+      <ion-card-content>
+        <div class="section-title">
+          <ion-icon name="warning-outline"></ion-icon>
+          <h3>Contraindicação</h3>
+        </div>
+        <p>{{ detalhes.contraIndicacao }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="info-card">
+      <ion-card-content>
+        <div class="section-title">
+          <ion-icon name="calendar-outline"></ion-icon>
+          <h3>Cuidados e orientações</h3>
+        </div>
+        <p>{{ detalhes.cuidados }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-button expand="block" shape="round" class="solicitar-btn" (click)="solicitar()">
+      <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+      Solicitar este medicamento
+    </ion-button>
+  </div>
+
+  <ion-alert
+    [isOpen]="showAlert"
+    header="MedLink"
+    [message]="alertMessage"
+    [buttons]="['OK']"
+    (didDismiss)="showAlert = false">
+  </ion-alert>
+</ion-content>

@@ -1,0 +1,174 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="parceiro-header">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Seja um parceiro</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="parceiro-content" [fullscreen]="true">
+  <div class="hero-section">
+    <ion-icon name="business-outline" class="hero-icon"></ion-icon>
+    <h1>Farmácias parceiras</h1>
+    <p>Pontos de apoio para logística de medicamentos</p>
+  </div>
+
+  <div class="farmacias-list">
+    <ion-card class="farmacia-card" *ngFor="let farm of farmacias">
+      <ion-card-content>
+        <div class="card-header">
+          <ion-icon name="business-outline" class="card-icon"></ion-icon>
+          <h2>{{ farm.nome }}</h2>
+        </div>
+
+        <div class="info-row">
+          <ion-icon name="location-outline"></ion-icon>
+          <div>
+            <p>{{ farm.endereco }}, {{ farm.bairro }}</p>
+            <p class="cidade">{{ farm.cidade }}</p>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <ion-icon name="call-outline"></ion-icon>
+          <p (click)="ligar(farm.telefone)" class="clickable">{{ farm.telefone }}</p>
+        </div>
+
+        <div class="info-row">
+          <ion-icon name="time-outline"></ion-icon>
+          <p>{{ farm.horario }}</p>
+        </div>
+
+        <div class="button-group">
+          <ion-button fill="outline" shape="round" (click)="abrirMapa(farm.latitude, farm.longitude)">
+            <ion-icon slot="start" name="navigate-outline"></ion-icon>
+            Como chegar
+          </ion-button>
+          <ion-button fill="solid" shape="round" (click)="ligar(farm.telefone)">
+            <ion-icon slot="start" name="call-outline"></ion-icon>
+            Ligar
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <div class="form-section">
+    <div class="form-header">
+      <ion-icon name="add-outline"></ion-icon>
+      <h3>Cadastre sua farmácia</h3>
+      <p>Faça parte da rede MedLink e ajude a logística de doações</p>
+    </div>
+
+    <ion-card class="form-card">
+      <ion-card-content>
+        <form (ngSubmit)="enviarCadastro()">
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">Nome fantasia *</ion-label>
+            <ion-input [(ngModel)]="parceiro.nomeFantasia" name="nomeFantasia" required></ion-input>
+          </ion-item>
+
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">Razão social</ion-label>
+            <ion-input [(ngModel)]="parceiro.razaoSocial" name="razaoSocial"></ion-input>
+          </ion-item>
+
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">CNPJ</ion-label>
+            <ion-input [(ngModel)]="parceiro.cnpj" name="cnpj"></ion-input>
+          </ion-item>
+
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">Responsável *</ion-label>
+            <ion-input [(ngModel)]="parceiro.responsavel" name="responsavel" required></ion-input>
+          </ion-item>
+
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">E-mail *</ion-label>
+            <ion-input [(ngModel)]="parceiro.email" name="email" type="email" required></ion-input>
+          </ion-item>
+
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">Telefone fixo</ion-label>
+            <ion-input [(ngModel)]="parceiro.telefone" name="telefone"></ion-input>
+          </ion-item>
+
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">Celular *</ion-label>
+            <ion-input [(ngModel)]="parceiro.celular" name="celular" required></ion-input>
+          </ion-item>
+
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">CEP</ion-label>
+            <ion-input [(ngModel)]="parceiro.cep" name="cep"></ion-input>
+          </ion-item>
+
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">Endereço *</ion-label>
+            <ion-input [(ngModel)]="parceiro.endereco" name="endereco" required></ion-input>
+          </ion-item>
+
+          <ion-row>
+            <ion-col size="6">
+              <ion-item lines="full" class="form-item">
+                <ion-label position="stacked">Número</ion-label>
+                <ion-input [(ngModel)]="parceiro.numero" name="numero"></ion-input>
+              </ion-item>
+            </ion-col>
+            <ion-col size="6">
+              <ion-item lines="full" class="form-item">
+                <ion-label position="stacked">Complemento</ion-label>
+                <ion-input [(ngModel)]="parceiro.complemento" name="complemento"></ion-input>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">Bairro</ion-label>
+            <ion-input [(ngModel)]="parceiro.bairro" name="bairro"></ion-input>
+          </ion-item>
+
+          <ion-row>
+            <ion-col size="8">
+              <ion-item lines="full" class="form-item">
+                <ion-label position="stacked">Cidade *</ion-label>
+                <ion-input [(ngModel)]="parceiro.cidade" name="cidade" required></ion-input>
+              </ion-item>
+            </ion-col>
+            <ion-col size="4">
+              <ion-item lines="full" class="form-item">
+                <ion-label position="stacked">UF</ion-label>
+                <ion-input [(ngModel)]="parceiro.estado" name="estado" maxlength="2"></ion-input>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">Horário de funcionamento</ion-label>
+            <ion-input [(ngModel)]="parceiro.horarioFuncionamento" name="horarioFuncionamento" placeholder="Ex: Seg-Sex 8h-18h, Sáb 8h-12h"></ion-input>
+          </ion-item>
+
+          <ion-item lines="full" class="form-item">
+            <ion-label position="stacked">Observações</ion-label>
+            <ion-textarea [(ngModel)]="parceiro.observacoes" name="observacoes" rows="2"></ion-textarea>
+          </ion-item>
+
+          <ion-button expand="block" shape="round" class="submit-btn" type="submit">
+            <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+            Enviar cadastro
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <ion-alert
+    [isOpen]="showAlert"
+    header="MedLink"
+    [message]="alertMessage"
+    buttons="OK"
+    (didDismiss)="showAlert = false">
+  </ion-alert>
+
+</ion-content>

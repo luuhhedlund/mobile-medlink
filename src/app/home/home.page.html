@@ -1,0 +1,256 @@
+<ion-content class="home-content" scroll-y="true">
+  <div class="banner-section">
+    <div class="banner-card">
+      <div class="banner-text">
+        <h1>Farmácia Comunitária Digital</h1>
+        <p>Conectando quem doa a quem precisa de medicamentos</p>
+      </div>
+      <div class="button-group">
+        <ion-button expand="block" shape="round" class="donate-btn" (click)="doarMedicamento()">
+          <ion-icon slot="start" name="hand-left-outline"></ion-icon>
+          Doar Medicamento
+        </ion-button>
+        <ion-button expand="block" shape="round" fill="outline" class="request-btn" (click)="solicitarMedicamento()">
+          <ion-icon slot="start" name="medkit-outline"></ion-icon>
+          Solicitar Medicamento
+        </ion-button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <ion-icon name="apps-outline"></ion-icon>
+      <h3>Apresentação</h3>
+    </div>
+    <ion-card class="presentation-card">
+      <ion-card-content>
+        <p class="presentation-text">
+          O <strong>MedLink</strong> é uma plataforma que conecta solidariedade e saúde. 
+          Criado para facilitar a doação e solicitação de medicamentos, promovendo acesso gratuito e seguro 
+          para os usuários.
+        </p>
+        <p class="presentation-text">
+          Acreditamos que pequenos gestos transformam vidas. Por isso, unimos doadores, solicitantes e parceiros 
+          logísticos em uma rede de apoio que funciona de forma simples, transparente e responsável.
+        </p>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <ion-icon name="information-circle-outline"></ion-icon>
+      <h3>Explicação rápida</h3>
+    </div>
+    <ion-grid fixed>
+      <ion-row>
+        <ion-col size="12" size-md="6">
+          <div class="quick-card">
+            <ion-icon name="hand-left-outline"></ion-icon>
+            <h4>Doar é simples</h4>
+            <p>Anuncie medicamentos que você não usa mais e que estão dentro da validade. Ajudamos a encontrar quem precisa.</p>
+          </div>
+        </ion-col>
+        <ion-col size="12" size-md="6">
+          <div class="quick-card">
+            <ion-icon name="medkit-outline"></ion-icon>
+            <h4>Solicitar é gratuito</h4>
+            <p>Busque medicamentos disponíveis, apresente a prescrição médica e retire em um ponto parceiro.</p>
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <ion-icon name="book-outline"></ion-icon>
+      <h3>Guia do usuário</h3>
+    </div>
+    <ion-card class="guide-card">
+      <ion-card-content>
+        <div class="guide-item">
+          <ion-icon name="person-add-outline"></ion-icon>
+          <div>
+            <h4>1. Cadastro</h4>
+            <p>Crie sua conta com dados reais. Documentos como identidade, comprovante de residência e Cartão SUS são solicitados para validar a retirada.</p>
+          </div>
+        </div>
+        <div class="guide-item">
+          <ion-icon name="search-outline"></ion-icon>
+          <div>
+            <h4>2. Explorar</h4>
+            <p>Navegue pelos medicamentos disponíveis ou anuncie sua doação na seção "Doar Medicamento".</p>
+          </div>
+        </div>
+        <div class="guide-item">
+          <ion-icon name="chatbubble-outline"></ion-icon>
+          <div>
+            <h4>3. Solicitar / Doar</h4>
+            <p>Ao encontrar o medicamento, clique em "Solicitar" e aguarde contato da farmácia parceira para retirada. Se for doar, preencha o formulário com as informações do medicamento.</p>
+          </div>
+        </div>
+        <div class="guide-item">
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          <div>
+            <h4>4. Retirada</h4>
+            <p>Após confirmação, compareça ao ponto de retirada com os documentos exigidos. O status da doação/solicitação é atualizado no app.</p>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <ion-icon name="heart-outline"></ion-icon>
+      <h3>Como doar medicamentos</h3>
+    </div>
+    <div class="steps-horizontal">
+      <div class="step-horizontal">
+        <div class="step-circle">1</div>
+        <div class="step-content">
+          <h4>Verifique a validade</h4>
+          <p>Medicamentos devem estar dentro do prazo e com embalagem íntegra.</p>
+        </div>
+      </div>
+      <div class="step-horizontal">
+        <div class="step-circle">2</div>
+        <div class="step-content">
+          <h4>Acesse "Doar Medicamento"</h4>
+          <p>Preencha o formulário com os dados solicitados.</p>
+        </div>
+      </div>
+      <div class="step-horizontal">
+        <div class="step-circle">3</div>
+        <div class="step-content">
+          <h4>Aguarde contato</h4>
+          <p>A farmácia parceira confirmará a doação e informará o local para a entrega.</p>
+        </div>
+      </div>
+      <div class="step-horizontal">
+        <div class="step-circle">4</div>
+        <div class="step-content">
+          <h4>Entregue e ajude</h4>
+          <p>Leve o medicamento ao local informado pela farmácia.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <ion-icon name="medkit-outline"></ion-icon>
+      <h3>Como solicitar medicamentos</h3>
+    </div>
+    <div class="steps-horizontal">
+      <div class="step-horizontal">
+        <div class="step-circle">1</div>
+        <div class="step-content">
+          <h4>Tenha a prescrição médica</h4>
+          <p>A receita é obrigatória para a retirada dos medicamentos.</p>
+        </div>
+      </div>
+      <div class="step-horizontal">
+        <div class="step-circle">2</div>
+        <div class="step-content">
+          <h4>Busque na lista</h4>
+          <p>Utilize a busca na aba "Medicamentos".</p>
+        </div>
+      </div>
+      <div class="step-horizontal">
+        <div class="step-circle">3</div>
+        <div class="step-content">
+          <h4>Clique em "Solicitar"</h4>
+          <p>Solicite o medicamento e aguarde a confirmação da farmácia parceira.</p>
+        </div>
+      </div>
+      <div class="step-horizontal">
+        <div class="step-circle">4</div>
+        <div class="step-content">
+          <h4>Retire na farmácia parceira</h4>
+          <p>Após a confirmação, leve seus documentos e a receita para retirada na farmácia indicada.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="aviso-impacto">
+      <div class="aviso-card">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <div>
+          <h4>Aviso importante</h4>
+          <p>Os medicamentos disponíveis dependem exclusivamente das doações. A oferta pode variar e não há garantia de estoque. Recomendamos sempre verificar a disponibilidade antes de se deslocar.</p>
+        </div>
+      </div>
+      <div class="impacto-card">
+        <ion-icon name="trending-up-outline"></ion-icon>
+        <div>
+          <h4>Impacto social</h4>
+          <p>Em 2026, nossa rede já evitou o descarte de mais de 1.000 medicamentos e atendeu mais de 500 pessoas. Cada doação conta!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <ion-icon name="apps-outline"></ion-icon>
+      <h3>Nossos Serviços</h3>
+    </div>
+    <ion-grid fixed>
+      <ion-row>
+        <ion-col size="12" size-md="4">
+          <div class="service-card">
+            <div class="service-icon">
+              <ion-icon name="heart-outline"></ion-icon>
+            </div>
+            <h4>Doação Consciente</h4>
+            <p>Conectamos doadores a pessoas que precisam com transparência e segurança.</p>
+          </div>
+        </ion-col>
+        <ion-col size="12" size-md="4">
+          <div class="service-card">
+            <div class="service-icon">
+              <ion-icon name="car-outline"></ion-icon>
+            </div>
+            <h4>Logística Solidária</h4>
+            <p>Parcerias para entrega ágil e segura dos medicamentos doados.</p>
+          </div>
+        </ion-col>
+        <ion-col size="12" size-md="4">
+          <div class="service-card">
+            <div class="service-icon">
+              <ion-icon name="chatbubbles-outline"></ion-icon>
+            </div>
+            <h4>Ajuda</h4>
+            <p>Suporte e orientação para uso correto e responsável dos medicamentos.</p>
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <ion-icon name="people-outline"></ion-icon>
+      <h3>Quem Somos</h3>
+    </div>
+    <ion-card class="about-card">
+      <ion-card-content>
+        <div class="about-content">
+          <div class="about-logo">
+            <img src="assets/logo-header.png" alt="MedLink Logo">
+          </div>
+          <p>O <strong>MedLink</strong> nasceu para conectar solidariedade e saúde. Somos uma plataforma que facilita a doação e solicitação de medicamentos, promovendo acesso gratuito e seguro para todos. Acreditamos que pequenos gestos transformam vidas.</p>
+          <div class="about-badge">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            <span>Missão: levar saúde a quem mais precisa</span>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

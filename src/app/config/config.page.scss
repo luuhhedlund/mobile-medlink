@@ -1,0 +1,151 @@
+:host {
+  --verde-escuro: #5AA946;
+  --verde-medio: #73BF5E;
+  --verde-claro: #8DD475;
+  --background-light: #F9FCF8;
+  --card-shadow: 0 12px 28px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+body.dark-theme {
+  --verde-escuro: #6BBF54;
+  --verde-medio: #85CF6F;
+  --verde-claro: #A1E88A;
+  --background-light: #1a1a1a;
+  --card-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+}
+
+body.dark-theme .config-content {
+  --background: #121212;
+}
+
+body.dark-theme .config-header {
+  --background: rgba(30, 30, 30, 0.95);
+}
+
+body.dark-theme .config-header ion-title,
+body.dark-theme .card-header h3,
+body.dark-theme .settings-list ion-label,
+body.dark-theme .version-text {
+  color: #e0e0e0;
+}
+
+body.dark-theme .settings-card {
+  background: #1e1e1e;
+  border: 1px solid #2c2c2c;
+}
+
+body.dark-theme .card-header {
+  border-bottom-color: #2c2c2c;
+}
+
+body.dark-theme .settings-list ion-icon {
+  color: var(--verde-medio);
+}
+
+body.dark-theme .danger-item {
+  --color: #ff6b6b;
+}
+
+body.dark-theme .danger-item ion-icon {
+  color: #ff6b6b;
+}
+
+html {
+  font-size: var(--font-size-base, 16px);
+}
+
+h1, h2, h3, h4, .card-header h3, .section-title ion-text {
+  font-size: calc(var(--font-size-base) * 1.2);
+}
+
+.config-header {
+  --background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  --border-width: 0;
+  --min-height: 56px;
+}
+
+.config-header ion-title {
+  font-weight: 600;
+  color: var(--verde-escuro);
+}
+
+.config-content {
+  --background: var(--background-light);
+}
+
+.settings-card {
+  border-radius: 28px;
+  margin: 16px;
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(90, 169, 70, 0.15);
+}
+
+.card-header ion-icon {
+  font-size: 28px;
+  color: var(--verde-escuro);
+}
+
+.card-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0;
+  color: #2c5a2a;
+}
+
+.settings-list {
+  background: transparent;
+}
+
+.settings-list ion-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --min-height: 52px;
+  --background: transparent;
+}
+
+.settings-list ion-icon {
+  color: var(--verde-medio);
+  font-size: 22px;
+}
+
+.settings-list ion-label {
+  font-weight: 500;
+  color: #2d3e2a;
+}
+
+.danger-item {
+  --color: #e74c3c;
+}
+
+.danger-item ion-icon {
+  color: #e74c3c;
+}
+
+.version-text {
+  font-size: 0.85rem;
+  color: #8a9a82;
+}
+
+.logout-container {
+  padding: 8px 16px 20px;
+}
+
+.logout-btn {
+  --border-color: var(--verde-escuro);
+  --color: var(--verde-escuro);
+  --border-radius: 40px;
+  --border-width: 1.5px;
+  height: 48px;
+  font-weight: 600;
+  text-transform: none;
+}

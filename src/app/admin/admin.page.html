@@ -1,0 +1,374 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="admin-header">
+    <ion-title>Admin - Painel de Controle</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="admin-content" [fullscreen]="true">
+  <div class="hero-section">
+    <ion-icon name="medkit-outline" class="hero-icon"></ion-icon>
+    <h1>Gestão da plataforma</h1>
+    <p>Gerencie medicamentos, usuários e doações</p>
+  </div>
+
+  <div class="main-segment">
+    <ion-segment [(ngModel)]="abaPrincipal" mode="md">
+      <ion-segment-button value="medicamentos">
+        <ion-icon name="medkit-outline"></ion-icon>
+        <ion-label>Medicamentos</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="usuarios">
+        <ion-icon name="people-outline"></ion-icon>
+        <ion-label>Usuários</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <div *ngIf="abaPrincipal === 'medicamentos'">
+    <div class="estoque-card">
+      <ion-card>
+        <ion-card-content>
+          <div class="estoque-header">
+            <ion-icon name="medkit-outline"></ion-icon>
+            <h3>Estoque disponível</h3>
+          </div>
+          <div class="estoque-valor">{{ estoqueTotal }} unidades</div>
+          <p>Medicamentos aprovados e prontos para distribuição</p>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div class="segment-wrapper">
+      <div class="segment-buttons">
+        <ion-button fill="clear" (click)="segmento = 'pendentes'" [color]="segmento === 'pendentes' ? 'primary' : 'medium'">
+          Pendentes ({{ medicamentosPendentes.length }})
+        </ion-button>
+        <ion-button fill="clear" (click)="segmento = 'aprovados'" [color]="segmento === 'aprovados' ? 'primary' : 'medium'">
+          Aprovados ({{ medicamentosAprovados.length }})
+        </ion-button>
+        <ion-button fill="clear" (click)="segmento = 'recusados'" [color]="segmento === 'recusados' ? 'primary' : 'medium'">
+          Recusados ({{ medicamentosRecusados.length }})
+        </ion-button>
+      </div>
+    </div>
+
+    <div class="doacoes-list" *ngIf="segmento === 'pendentes'">
+      <ion-card class="doacao-card" *ngFor="let med of medicamentosPendentes">
+        <ion-card-content>
+          <div class="card-header">
+            <ion-icon name="medkit-outline" class="med-icon"></ion-icon>
+            <h2>{{ med.nome }}</h2>
+            <ion-chip [color]="getStatusColor(med.status)" class="status-chip">
+              <ion-icon [name]="getStatusIcon(med.status)"></ion-icon>
+              <ion-label>{{ getStatusText(med.status) }}</ion-label>
+            </ion-chip>
+          </div>
+          <div class="info-row">
+            <ion-icon name="person-outline"></ion-icon>
+            <p><strong>Doador:</strong> {{ med.doador }}</p>
+          </div>
+          <div class="info-row">
+            <ion-icon name="location-outline"></ion-icon>
+            <p><strong>Endereço:</strong> {{ med.enderecoDoador }}</p>
+          </div>
+          <div class="info-row">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <p><strong>Data:</strong> {{ med.dataDoacao }}</p>
+          </div>
+          <div class="info-row">
+            <ion-icon name="flask-outline"></ion-icon>
+            <p><strong>Princípio ativo:</strong> {{ med.principioAtivo }}</p>
+          </div>
+          <div class="info-row">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <p><strong>Validade:</strong> {{ med.validade }}</p>
+          </div>
+          <div class="info-row">
+            <ion-icon name="cube-outline"></ion-icon>
+            <p><strong>Quantidade:</strong> {{ med.quantidade }} unidade(s)</p>
+          </div>
+          <div class="action-buttons">
+            <ion-button fill="outline" shape="round" (click)="editarMedicamento(med)">
+              <ion-icon slot="start" name="create-outline"></ion-icon>
+              Editar
+            </ion-button>
+            <ion-button fill="solid" shape="round" color="success" (click)="aprovarDoacao(med)">
+              <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+              Aprovar
+            </ion-button>
+            <ion-button fill="solid" shape="round" color="danger" (click)="recusarDoacao(med)">
+              <ion-icon slot="start" name="close-circle-outline"></ion-icon>
+              Recusar
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+      <div *ngIf="medicamentosPendentes.length === 0" class="empty-state">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        <p>Nenhuma doação pendente</p>
+      </div>
+    </div>
+
+    <div class="doacoes-list" *ngIf="segmento === 'aprovados'">
+      <ion-card class="doacao-card" *ngFor="let med of medicamentosAprovados">
+        <ion-card-content>
+          <div class="card-header">
+            <ion-icon name="medkit-outline" class="med-icon"></ion-icon>
+            <h2>{{ med.nome }}</h2>
+            <ion-chip [color]="getStatusColor(med.status)" class="status-chip">
+              <ion-icon [name]="getStatusIcon(med.status)"></ion-icon>
+              <ion-label>{{ getStatusText(med.status) }}</ion-label>
+            </ion-chip>
+          </div>
+          <div class="info-row">
+            <ion-icon name="flask-outline"></ion-icon>
+            <p><strong>Princípio ativo:</strong> {{ med.principioAtivo }}</p>
+          </div>
+          <div class="info-row">
+            <ion-icon name="cube-outline"></ion-icon>
+            <p><strong>Quantidade:</strong> {{ med.quantidade }} unidade(s)</p>
+          </div>
+          <div class="info-row">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <p><strong>Validade:</strong> {{ med.validade }}</p>
+          </div>
+          <div class="info-row">
+            <ion-icon name="document-text-outline"></ion-icon>
+            <p><strong>Indicação:</strong> {{ med.indicacao }}</p>
+          </div>
+          <div class="info-row">
+            <ion-icon name="warning-outline"></ion-icon>
+            <p><strong>Contraindicação:</strong> {{ med.contraIndicacao }}</p>
+          </div>
+          <div class="info-row">
+            <ion-icon name="heart-outline"></ion-icon>
+            <p><strong>Cuidados:</strong> {{ med.cuidados }}</p>
+          </div>
+          <div class="action-buttons">
+            <ion-button fill="outline" shape="round" (click)="editarMedicamento(med)">
+              <ion-icon slot="start" name="create-outline"></ion-icon>
+              Editar
+            </ion-button>
+            <ion-button fill="solid" shape="round" color="tertiary" (click)="marcarConcluido(med)">
+              <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+              Confirmar retirada
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+      <div *ngIf="medicamentosAprovados.length === 0" class="empty-state">
+        <ion-icon name="medkit-outline"></ion-icon>
+        <p>Nenhum medicamento aprovado</p>
+      </div>
+    </div>
+
+    <div class="doacoes-list" *ngIf="segmento === 'recusados'">
+      <ion-card class="doacao-card" *ngFor="let med of medicamentosRecusados">
+        <ion-card-content>
+          <div class="card-header">
+            <ion-icon name="medkit-outline" class="med-icon"></ion-icon>
+            <h2>{{ med.nome }}</h2>
+            <ion-chip [color]="getStatusColor(med.status)" class="status-chip">
+              <ion-icon [name]="getStatusIcon(med.status)"></ion-icon>
+              <ion-label>{{ getStatusText(med.status) }}</ion-label>
+            </ion-chip>
+          </div>
+          <div class="info-row">
+            <ion-icon name="person-outline"></ion-icon>
+            <p><strong>Doador:</strong> {{ med.doador }}</p>
+          </div>
+          <div class="info-row">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <p><strong>Data:</strong> {{ med.dataDoacao }}</p>
+          </div>
+          <div class="info-row">
+            <ion-icon name="close-circle-outline"></ion-icon>
+            <p><strong>Motivo:</strong> Medicamento fora dos critérios</p>
+          </div>
+        </ion-card-content>
+      </ion-card>
+      <div *ngIf="medicamentosRecusados.length === 0" class="empty-state">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        <p>Nenhuma doação recusada</p>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="abaPrincipal === 'usuarios'">
+    <div class="stats-row">
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <ion-icon name="people-outline"></ion-icon>
+          <div class="stat-number">{{ totalUsuarios }}</div>
+          <div class="stat-label">Total</div>
+        </ion-card-content>
+      </ion-card>
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          <div class="stat-number">{{ usuariosAtivos }}</div>
+          <div class="stat-label">Ativos</div>
+        </ion-card-content>
+      </ion-card>
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <ion-icon name="lock-closed-outline"></ion-icon>
+          <div class="stat-number">{{ usuariosBloqueados }}</div>
+          <div class="stat-label">Bloqueados</div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div class="usuarios-list">
+      <ion-card class="usuario-card" *ngFor="let user of usuarios">
+        <ion-card-content>
+          <div class="card-header">
+            <ion-avatar>
+              <ion-icon name="person-circle-outline" style="font-size: 48px;"></ion-icon>
+            </ion-avatar>
+            <div class="user-info">
+              <h2>{{ user.nome }}</h2>
+              <p>{{ user.email }}</p>
+            </div>
+            <ion-chip [color]="user.status === 'ativo' ? 'success' : 'danger'" class="status-chip">
+              <ion-icon [name]="user.status === 'ativo' ? 'checkmark-circle-outline' : 'lock-closed-outline'"></ion-icon>
+              <ion-label>{{ user.status === 'ativo' ? 'Ativo' : 'Bloqueado' }}</ion-label>
+            </ion-chip>
+          </div>
+          <div class="action-buttons">
+            <ion-button fill="outline" shape="round" (click)="verUsuario(user)">
+              <ion-icon slot="start" name="eye-outline"></ion-icon>
+              Ver dados
+            </ion-button>
+            <ion-button *ngIf="user.status === 'ativo'" fill="solid" shape="round" color="danger" (click)="bloquearUsuario(user)">
+              <ion-icon slot="start" name="lock-closed-outline"></ion-icon>
+              Bloquear
+            </ion-button>
+            <ion-button *ngIf="user.status === 'bloqueado'" fill="solid" shape="round" color="success" (click)="desbloquearUsuario(user)">
+              <ion-icon slot="start" name="lock-open-outline"></ion-icon>
+              Desbloquear
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+
+  <ion-modal [isOpen]="showEditModal" (didDismiss)="showEditModal = false">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Editar medicamento</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="showEditModal = false">
+              <ion-icon name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <div *ngIf="medicamentoEditando">
+          <ion-item>
+            <ion-label position="stacked">Nome</ion-label>
+            <ion-input [(ngModel)]="medicamentoEditando.nome"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label position="stacked">Princípio ativo</ion-label>
+            <ion-input [(ngModel)]="medicamentoEditando.principioAtivo"></ion-input>
+          </ion-item>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="6"><ion-item><ion-label position="stacked">Concentração</ion-label><ion-input [(ngModel)]="medicamentoEditando.concentracao"></ion-input></ion-item></ion-col>
+              <ion-col size="6"><ion-item><ion-label position="stacked">Forma</ion-label><ion-input [(ngModel)]="medicamentoEditando.forma"></ion-input></ion-item></ion-col>
+            </ion-row>
+          </ion-grid>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="6"><ion-item><ion-label position="stacked">Laboratório</ion-label><ion-input [(ngModel)]="medicamentoEditando.laboratorio"></ion-input></ion-item></ion-col>
+              <ion-col size="6"><ion-item><ion-label position="stacked">Categoria</ion-label><ion-input [(ngModel)]="medicamentoEditando.categoria"></ion-input></ion-item></ion-col>
+            </ion-row>
+          </ion-grid>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="6"><ion-item><ion-label position="stacked">Validade</ion-label><ion-input [(ngModel)]="medicamentoEditando.validade"></ion-input></ion-item></ion-col>
+              <ion-col size="6"><ion-item><ion-label position="stacked">Tarja</ion-label><ion-input [(ngModel)]="medicamentoEditando.tarja"></ion-input></ion-item></ion-col>
+            </ion-row>
+          </ion-grid>
+          <ion-item><ion-label position="stacked">Quantidade</ion-label><ion-input type="number" [(ngModel)]="medicamentoEditando.quantidade"></ion-input></ion-item>
+          <ion-item><ion-label position="stacked">Endereço do doador</ion-label><ion-textarea [(ngModel)]="medicamentoEditando.enderecoDoador" rows="2"></ion-textarea></ion-item>
+          <ion-item><ion-label position="stacked">Indicação</ion-label><ion-textarea [(ngModel)]="medicamentoEditando.indicacao" rows="2"></ion-textarea></ion-item>
+          <ion-item><ion-label position="stacked">Contraindicação</ion-label><ion-textarea [(ngModel)]="medicamentoEditando.contraIndicacao" rows="2"></ion-textarea></ion-item>
+          <ion-item><ion-label position="stacked">Cuidados</ion-label><ion-textarea [(ngModel)]="medicamentoEditando.cuidados" rows="2"></ion-textarea></ion-item>
+          
+          <div class="upload-section">
+            <ion-label>Foto do medicamento</ion-label>
+            <input type="file" accept="image/*" (change)="uploadFotoEdit($event)" id="editFotoInput" hidden>
+            <ion-button fill="outline" (click)="abrirInputFoto()">Selecionar imagem</ion-button>
+            <div *ngIf="medicamentoEditando.foto" class="file-info">{{ medicamentoEditando.foto }}</div>
+            <div *ngIf="fotoPreview"><img [src]="fotoPreview" class="image-preview"></div>
+          </div>
+
+          <div class="upload-section">
+            <ion-label>Bula (PDF)</ion-label>
+            <input type="file" accept="application/pdf" (change)="uploadBulaEdit($event)" id="editBulaInput" hidden>
+            <ion-button fill="outline" (click)="abrirInputBula()">Selecionar bula</ion-button>
+            <div *ngIf="medicamentoEditando.bula" class="file-info">{{ medicamentoEditando.bula }}</div>
+          </div>
+          <ion-button expand="block" (click)="salvarEdicao()" class="save-btn">Salvar alterações</ion-button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal [isOpen]="showUsuarioModal" (didDismiss)="showUsuarioModal = false">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Dados do usuário</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="showUsuarioModal = false"><ion-icon name="close-outline"></ion-icon></ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <div *ngIf="usuarioSelecionado">
+          <div class="user-detail-header">
+            <ion-icon name="person-circle-outline" class="user-icon"></ion-icon>
+            <h2>{{ usuarioSelecionado.nome }}</h2>
+            <ion-chip [color]="usuarioSelecionado.status === 'ativo' ? 'success' : 'danger'">{{ usuarioSelecionado.status === 'ativo' ? 'Ativo' : 'Bloqueado' }}</ion-chip>
+          </div>
+          <ion-list>
+            <ion-item><ion-icon name="mail-outline" slot="start"></ion-icon><ion-label>E-mail: {{ usuarioSelecionado.email }}</ion-label></ion-item>
+            <ion-item><ion-icon name="call-outline" slot="start"></ion-icon><ion-label>Telefone: {{ usuarioSelecionado.telefone }}</ion-label></ion-item>
+            <ion-item><ion-icon name="home-outline" slot="start"></ion-icon><ion-label>Endereço: {{ usuarioSelecionado.endereco }}</ion-label></ion-item>
+            <ion-item><ion-icon name="calendar-outline" slot="start"></ion-icon><ion-label>Cadastro: {{ usuarioSelecionado.dataCadastro }}</ion-label></ion-item>
+          </ion-list>
+          <div class="section-title"><ion-icon name="document-text-outline"></ion-icon><h3>Documentos</h3></div>
+            <ion-list>
+              <ion-item>
+                <ion-icon name="id-card-outline" slot="start"></ion-icon>
+                <ion-label>Documento de identidade</ion-label>
+                <ion-button fill="clear" slot="end" (click)="baixarDocumento(usuarioSelecionado.id, 'identidade')">
+                  <ion-icon name="download-outline"></ion-icon>
+                  Baixar
+                </ion-button>
+              </ion-item>
+              <ion-item>
+                <ion-icon name="medkit-outline" slot="start"></ion-icon>
+                <ion-label>Cartão SUS: {{ usuarioSelecionado.documentos.cartaoSus }}</ion-label>
+              </ion-item>
+            </ion-list>
+          <ion-button expand="block" (click)="showUsuarioModal = false" class="save-btn">Fechar</ion-button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <ion-alert 
+    [isOpen]="showAlert" 
+    header="MedLink Admin" 
+    [message]="alertMessage" 
+    [buttons]="alertButtons" 
+    (didDismiss)="showAlert = false">
+  </ion-alert>
+</ion-content>

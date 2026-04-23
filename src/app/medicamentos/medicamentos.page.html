@@ -1,0 +1,54 @@
+<ion-content class="medicamentos-content" [fullscreen]="true">
+  <div class="hero-section">
+    <ion-icon name="medkit-outline" class="hero-icon"></ion-icon>
+    <h1>Medicamentos</h1>
+    <p>Encontre o medicamento que você precisa</p>
+  </div>
+
+  <div class="search-container">
+    <ion-searchbar
+      placeholder="Buscar por nome ou princípio ativo"
+      (ionInput)="filterList($event)"
+      animated="true"
+      class="custom-search"
+    ></ion-searchbar>
+  </div>
+
+  <div class="medicamentos-list">
+    <ion-grid fixed>
+      <ion-row>
+        <ion-col size="6" size-md="6" size-lg="4" *ngFor="let med of filteredMedicamentos">
+          <ion-card class="medicamento-card">
+            <div class="card-image">
+              <img [src]="med.imagem" [alt]="med.nome" (error)="med.imagem = 'assets/medicamentos/placeholder.png'" />
+            </div>
+            <ion-card-header>
+              <ion-card-title>{{ med.nome }}</ion-card-title>
+              <ion-card-subtitle>{{ med.principioAtivo }}</ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content>
+              <div class="info-row">
+                <span class="label">Concentração:</span>
+                <span>{{ med.concentracao }}</span>
+              </div>
+              <div class="info-row">
+                <span class="label">Forma:</span>
+                <span>{{ med.forma }}</span>
+              </div>
+              <ion-button expand="block" shape="round" class="solicitar-btn" (click)="solicitarMedicamento(med)">
+                <ion-icon slot="start" name="arrow-forward-outline"></ion-icon>
+                Solicitar
+              </ion-button>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+
+  <div *ngIf="filteredMedicamentos.length === 0 && searchTerm" class="no-results">
+    <ion-icon name="search-outline"></ion-icon>
+    <p>Nenhum medicamento encontrado para "{{ searchTerm }}"</p>
+  </div>
+
+</ion-content>

@@ -1,0 +1,111 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="config-header">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Configurações</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="config-content" [fullscreen]="true">
+  <ion-card class="settings-card">
+    <ion-card-content>
+      <div class="card-header">
+        <ion-icon name="notifications-outline"></ion-icon>
+        <h3>Preferências</h3>
+      </div>
+      <ion-list lines="full" class="settings-list">
+        <ion-item>
+          <ion-icon name="notifications-outline" slot="start"></ion-icon>
+          <ion-label>Notificações push</ion-label>
+          <ion-toggle [(ngModel)]="settings.notificacoes" slot="end"></ion-toggle>
+        </ion-item>
+        <ion-item>
+          <ion-icon name="moon-outline" slot="start"></ion-icon>
+          <ion-label>Modo escuro</ion-label>
+          <ion-toggle [(ngModel)]="settings.temaEscuro" (ionChange)="toggleTema()" slot="end"></ion-toggle>
+        </ion-item>
+        <ion-item>
+          <ion-icon name="text-outline" slot="start"></ion-icon>
+          <ion-label>Tamanho da fonte</ion-label>
+          <ion-select [(ngModel)]="settings.tamanhoFonte" (ionChange)="mudarTamanhoFonte()" interface="popover" slot="end">
+            <ion-select-option *ngFor="let t of tamanhosFonte" [value]="t.value">{{ t.label }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <ion-item>
+          <ion-icon name="language-outline" slot="start"></ion-icon>
+          <ion-label>Idioma</ion-label>
+          <ion-select [(ngModel)]="settings.idioma" interface="popover" slot="end">
+            <ion-select-option value="pt-BR">Português (BR)</ion-select-option>
+            <ion-select-option value="en-US">English (US)</ion-select-option>
+            <ion-select-option value="es">Español</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="settings-card">
+    <ion-card-content>
+      <div class="card-header">
+        <ion-icon name="lock-closed-outline"></ion-icon>
+        <h3>Privacidade e dados</h3>
+      </div>
+      <ion-list lines="full" class="settings-list">
+        <ion-item>
+          <ion-icon name="document-text-outline" slot="start"></ion-icon>
+          <ion-label>Compartilhar dados de uso</ion-label>
+          <ion-toggle [(ngModel)]="settings.compartilharDados" slot="end"></ion-toggle>
+        </ion-item>
+        <ion-item>
+          <ion-icon name="time-outline" slot="start"></ion-icon>
+          <ion-label>Salvar histórico localmente</ion-label>
+          <ion-toggle [(ngModel)]="settings.salvarHistorico" slot="end"></ion-toggle>
+        </ion-item>
+        <ion-item button (click)="limparDados()" class="danger-item">
+          <ion-icon name="trash-outline" slot="start"></ion-icon>
+          <ion-label>Limpar dados do app</ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="settings-card">
+    <ion-card-content>
+      <div class="card-header">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        <h3>Sobre</h3>
+      </div>
+      <ion-list lines="full" class="settings-list">
+        <ion-item button (click)="sair()">
+          <ion-icon name="help-circle-outline" slot="start"></ion-icon>
+          <ion-label>Versão do app</ion-label>
+          <span slot="end" class="version-text">1.0.0</span>
+        </ion-item>
+        <ion-item button>
+          <ion-icon name="document-text-outline" slot="start"></ion-icon>
+          <ion-label>Termos de uso</ion-label>
+        </ion-item>
+        <ion-item button>
+          <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+          <ion-label>Política de privacidade</ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="logout-container">
+    <ion-button expand="block" shape="round" fill="outline" class="logout-btn" (click)="sair()">
+      <ion-icon slot="start" name="log-out-outline"></ion-icon>
+      Sair da conta
+    </ion-button>
+  </div>
+
+  <ion-alert
+        [isOpen]="showClearAlert"
+        header="Limpar dados"
+        message="Tem certeza? Todos os dados salvos localmente serão apagados."
+        [buttons]="alertButtons"
+        (didDismiss)="showClearAlert = false">
+  </ion-alert>
+</ion-content>

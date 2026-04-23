@@ -1,0 +1,136 @@
+:host {
+  --verde-escuro: #5AA946;
+  --verde-medio: #73BF5E;
+  --verde-claro: #8DD475;
+  --verde-pastel: #BFFFA4;
+  --background-light: #F9FCF8;
+  --card-shadow: 0 12px 28px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.02);
+  --card-shadow-hover: 0 20px 32px rgba(0, 0, 0, 0.08);
+}
+
+.medicamentos-content {
+  --background: var(--background-light);
+}
+
+.hero-section {
+  text-align: center;
+  padding: 70px 20px 16px 20px;
+  background: linear-gradient(135deg, rgba(90, 169, 70, 0.05), rgba(191, 255, 164, 0.1));
+  border-radius: 0 0 40px 40px;
+  margin-bottom: 8px;
+}
+
+.hero-icon {
+  font-size: 64px;
+  color: var(--verde-escuro);
+  margin-bottom: 8px;
+}
+
+.hero-section h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0;
+  color: #2c3e2a;
+  letter-spacing: -0.5px;
+}
+
+.hero-section p {
+  color: #5f7258;
+  font-size: 0.95rem;
+  margin-top: 4px;
+}
+
+.search-container {
+  padding: 12px 16px;
+}
+
+.custom-search {
+  --background: white;
+  --border-radius: 40px;
+  --box-shadow: var(--card-shadow);
+  --placeholder-color: #b0c4a5;
+  --icon-color: var(--verde-escuro);
+  --clear-button-color: var(--verde-escuro);
+}
+
+.medicamentos-list {
+  padding: 8px 8px 0 8px;
+}
+
+.medicamento-card {
+  border-radius: 28px;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  margin: 8px 0;
+  overflow: hidden;
+}
+
+.medicamento-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.card-image {
+  width: 100%;
+  height: 140px;
+  overflow: hidden;
+  background: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+ion-card-header {
+  padding-bottom: 4px;
+}
+
+ion-card-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #2c5a2a;
+}
+
+ion-card-subtitle {
+  font-size: 0.85rem;
+  color: #5f7258;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+}
+
+.info-row .label {
+  font-weight: 600;
+  color: #2c5a2a;
+}
+
+.solicitar-btn {
+  --background: var(--verde-escuro);
+  --background-hover: #4a9438;
+  --border-radius: 40px;
+  --box-shadow: 0 2px 8px rgba(90, 169, 70, 0.3);
+  margin-top: 12px;
+  text-transform: none;
+  font-weight: 600;
+}
+
+.no-results {
+  text-align: center;
+  padding: 40px 20px;
+  color: #5f7258;
+}
+
+.no-results ion-icon {
+  font-size: 48px;
+  color: var(--verde-claro);
+  margin-bottom: 12px;
+}
