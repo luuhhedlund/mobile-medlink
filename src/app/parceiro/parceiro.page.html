@@ -14,12 +14,20 @@
     <p>Pontos de apoio para logística de medicamentos</p>
   </div>
 
+  <div class="localizando-banner" *ngIf="localizando">
+    <ion-icon name="locate-outline"></ion-icon>
+    <span>Buscando sua localização...</span>
+  </div>
+
   <div class="farmacias-list">
     <ion-card class="farmacia-card" *ngFor="let farm of farmacias">
       <ion-card-content>
         <div class="card-header">
           <ion-icon name="business-outline" class="card-icon"></ion-icon>
           <h2>{{ farm.nome }}</h2>
+          <span class="distancia-badge" *ngIf="farm.distancia !== null">
+            {{ farm.distancia < 1 ? (farm.distancia * 1000 | number:'1.0-0') + ' m' : (farm.distancia | number:'1.1-1') + ' km' }}
+          </span>
         </div>
 
         <div class="info-row">

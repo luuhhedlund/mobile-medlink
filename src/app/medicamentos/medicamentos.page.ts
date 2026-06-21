@@ -1,16 +1,20 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
-  IonContent, IonCard, IonCardHeader, IonCardTitle, 
-  IonCardSubtitle, IonCardContent, IonButton, IonIcon, 
+  IonContent, IonCard, IonCardHeader, IonCardTitle,
+  IonCardSubtitle, IonCardContent, IonButton, IonIcon,
   IonGrid, IonRow, IonCol, IonSearchbar
 } from '@ionic/angular/standalone';
+import { ToastController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { medkitOutline, arrowForwardOutline, searchOutline } from 'ionicons/icons';
+import { DonationService } from '../services/donation.service';
+import { DonationListItem } from '../models/donation.model';
+import { getApiErrorMessage } from '../services/api-error';
 
 export interface Medicamento {
-  id: string;
+  id: number;
   nome: string;
   principioAtivo: string;
   concentracao: string;
@@ -25,60 +29,79 @@ export interface Medicamento {
   standalone: true,
   imports: [
     CommonModule,
-    IonContent, 
-    IonCard, 
-    IonCardHeader, 
-    IonCardTitle, 
+    IonContent,
+    IonCard,
+    IonCardHeader,
+    IonCardTitle,
     IonCardSubtitle,
-    IonCardContent, 
-    IonButton, 
-    IonIcon, 
-    IonGrid, 
-    IonRow, 
+    IonCardContent,
+    IonButton,
+    IonIcon,
+    IonGrid,
+    IonRow,
     IonCol,
     IonSearchbar
   ]
 })
-export class MedicamentosPage {
+export class MedicamentosPage implements OnInit {
   private router = inject(Router);
+  private donationService = inject(DonationService);
+  private toastController = inject(ToastController);
 
-  medicamentos: Medicamento[] = [
-    { id: 'amoxilina', nome: 'Amoxicilina', principioAtivo: 'Amoxicilina', concentracao: '500 mg', forma: 'Cápsula', imagem: 'assets/medicamentos/Amoxilina.jpg' },
-    { id: 'busonid', nome: 'Busonid', principioAtivo: 'Budesonida', concentracao: '100 mg', forma: 'Spray', imagem: 'assets/medicamentos/busonid.webp' },
-    { id: 'artroflan', nome: 'Artroflan', principioAtivo: 'Harpagophytum procumbens', concentracao: '150 mg', forma: 'Comprimidos', imagem: 'assets/medicamentos/artroflan.webp' },
-    { id: 'alenia', nome: 'Alenia', principioAtivo: 'Fumarato de formoterol di-hidrato + budesonida', concentracao: '12 mg/400 mg', forma: 'Cápsula', imagem: 'assets/medicamentos/alenia.webp' },
-    { id: 'clopidogrel', nome: 'Clopidogrel', principioAtivo: 'Bissulfato de clopidogrel', concentracao: '75 mg', forma: 'Comprimido', imagem: 'assets/medicamentos/clopidogrel.webp' },
-    { id: 'colidis', nome: 'Colidis', principioAtivo: 'Limosilactobacillus reuteri', concentracao: '5 ml', forma: 'Gotas', imagem: 'assets/medicamentos/colidis.webp' },
-    { id: 'jardiance', nome: 'Jardiance Duo', principioAtivo: 'Empagliflozina + Cloridrato de Metformina', concentracao: '12,5 mg/850mg', forma: 'Comprimido', imagem: 'assets/medicamentos/jardiance.jpg' },
-    { id: 'dozemast', nome: 'Dozemast', principioAtivo: 'Mecobalamina', concentracao: '1000 mcg', forma: 'Comprimidos Sublinguais', imagem: 'assets/medicamentos/dozemast.jpg' },
-    { id: 'forxiga', nome: 'Forxiga', principioAtivo: 'Dapagliflozina', concentracao: '10 mg', forma: 'Comprimido', imagem: 'assets/medicamentos/forxiga.webp' },
-    { id: 'lamitor', nome: 'Lamitor CD', principioAtivo: 'Lamotrigina', concentracao: '100 mg', forma: 'Comprimido', imagem: 'assets/medicamentos/lamitor-cd.webp' },
-    { id: 'levotiroxina', nome: 'Levotiroxina', principioAtivo: 'Levotiroxina sódica', concentracao: '75 mcg', forma: 'Comprimido', imagem: 'assets/medicamentos/levotiroxina.webp' },
-    { id: 'mirtazapina', nome: 'Mirtazapina', principioAtivo: 'Mirtazapina', concentracao: '30 mg', forma: 'Comprimido', imagem: 'assets/medicamentos/mirtazapina.webp' },
-    { id: 'oxalato', nome: 'Oxalato', principioAtivo: 'Oxalato de escitalopram', concentracao: '10 mg', forma: 'Comprimido', imagem: 'assets/medicamentos/oxalato.jpg' },
-    { id: 'ozempic', nome: 'Ozempic', principioAtivo: 'Semaglutida', concentracao: '1,34 mg/ml', forma: 'Solução injetável', imagem: 'assets/medicamentos/ozempic.webp' },
-    { id: 'prolia', nome: 'Prolia', principioAtivo: 'Denosumab', concentracao: '60 mg/ml', forma: 'Solução injetável', imagem: 'assets/medicamentos/prolia.webp' },
-    { id: 'prozac', nome: 'Prozac', principioAtivo: 'Fluoxetina', concentracao: '20 mg', forma: 'Cápsula', imagem: 'assets/medicamentos/prozac.jpg' },
-    { id: 'salbutamol', nome: 'Salbutamol', principioAtivo: 'Sulfato de salbutamol', concentracao: '0,4 mg/ml', forma: 'Xarope', imagem: 'assets/medicamentos/salbutamol.webp' },
-    { id: 'seretide', nome: 'Seretide', principioAtivo: 'Salmeterol + Fluticasona', concentracao: '25/250 mcg', forma: 'Spray', imagem: 'assets/medicamentos/seretide.webp' },
-    { id: 'systane', nome: 'Systane', principioAtivo: 'Propilenoglicol', concentracao: '10 ml', forma: 'Colírio', imagem: 'assets/medicamentos/systane-colirio.webp' },
-    { id: 'torval', nome: 'Torval', principioAtivo: 'Valproato de sódio + ácido valproico', concentracao: '300 mg', forma: 'Comprimido', imagem: 'assets/medicamentos/torval.webp' }
-  ];
+  // Shown when a donation has no photo stored in the database.
+  private readonly placeholder = 'assets/medicamentos/placeholder.png';
 
-  filteredMedicamentos: Medicamento[] = [...this.medicamentos];
+  medicamentos: Medicamento[] = [];
+  filteredMedicamentos: Medicamento[] = [];
   searchTerm: string = '';
 
   constructor() {
     addIcons({ medkitOutline, arrowForwardOutline, searchOutline });
   }
 
+  ngOnInit() {
+    this.carregar();
+  }
+
+  ionViewWillEnter() {
+    // Refresh on each visit so newly approved medications appear.
+    this.carregar();
+  }
+
+  private carregar() {
+    this.donationService.list({ status: 'aprovado' }).subscribe({
+      next: (rows) => {
+        this.medicamentos = rows.map((r) => this.toMedicamento(r));
+        this.aplicarFiltro();
+      },
+      error: (err) => this.mostrarToast(getApiErrorMessage(err, 'Erro ao carregar medicamentos.')),
+    });
+  }
+
+  private toMedicamento(r: DonationListItem): Medicamento {
+    return {
+      id: r.id,
+      nome: r.name,
+      principioAtivo: r.activeIngredient,
+      concentracao: r.concentration,
+      forma: r.dosageForm,
+      // Image comes straight from the database (data URI); fall back to a local
+      // placeholder only when the donation has no photo.
+      imagem: r.photo ?? this.placeholder,
+    };
+  }
+
   filterList(event: any) {
-    const term = event.target.value?.toLowerCase() || '';
-    this.searchTerm = term;
-    if (term === '') {
+    this.searchTerm = event.target.value?.toLowerCase() || '';
+    this.aplicarFiltro();
+  }
+
+  private aplicarFiltro() {
+    const term = this.searchTerm;
+    if (!term) {
       this.filteredMedicamentos = [...this.medicamentos];
     } else {
-      this.filteredMedicamentos = this.medicamentos.filter(med =>
+      this.filteredMedicamentos = this.medicamentos.filter((med) =>
         med.nome.toLowerCase().includes(term) ||
         med.principioAtivo.toLowerCase().includes(term)
       );
@@ -87,5 +110,15 @@ export class MedicamentosPage {
 
   solicitarMedicamento(medicamento: Medicamento) {
     this.router.navigate(['/tabs/detalhes-med', medicamento.id]);
+  }
+
+  private async mostrarToast(message: string) {
+    const toast = await this.toastController.create({
+      message,
+      duration: 3000,
+      color: 'danger',
+      position: 'top',
+    });
+    await toast.present();
   }
 }

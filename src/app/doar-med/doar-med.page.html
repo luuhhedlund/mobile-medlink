@@ -123,17 +123,12 @@
             <ion-text>Foto do medicamento * (obrigatória)</ion-text>
           </div>
           <div class="upload-area">
-            <input type="file" accept="image/*" (change)="uploadFoto($event)" id="fotoInput" hidden>
-            <ion-button fill="outline" shape="round" (click)="abrirInputFoto()">
+            <ion-button fill="outline" shape="round" (click)="tirarFoto()">
               <ion-icon slot="start" name="camera-outline"></ion-icon>
-              Selecionar imagem
+              {{ doacao.fotoMedicamento ? 'Trocar foto' : 'Tirar/escolher foto' }}
             </ion-button>
-            <div *ngIf="doacao.fotoMedicamento" class="file-info">
-              <ion-icon name="checkmark-circle-outline" color="success"></ion-icon>
-              <span>{{ doacao.fotoMedicamento }}</span>
-            </div>
             <div *ngIf="doacao.fotoUrl" class="image-preview">
-              <img [src]="doacao.fotoUrl" alt="Preview">
+              <img [src]="doacao.fotoUrl" alt="Preview do medicamento">
             </div>
           </div>
 

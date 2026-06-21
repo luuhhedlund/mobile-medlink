@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -12,8 +12,12 @@ import { addIcons } from 'ionicons';
 import {
   arrowBackOutline, businessOutline, personOutline, mailOutline,
   callOutline, locationOutline, timeOutline, checkmarkCircleOutline,
-  starOutline, navigateOutline, addOutline
+  starOutline, navigateOutline, addOutline, locateOutline
 } from 'ionicons/icons';
+import { Geolocation } from '@capacitor/geolocation';
+import { PartnerService } from '../services/partner.service';
+import { PartnerRow, CreatePartnerPayload } from '../models/partner.model';
+import { getApiErrorMessage } from '../services/api-error';
 
 interface Farmacia {
   id: number;
@@ -25,6 +29,7 @@ interface Farmacia {
   horario: string;
   latitude: number;
   longitude: number;
+  distancia: number | null; // km, null quando coordenadas indisponíveis
 }
 
 @Component({
@@ -35,27 +40,28 @@ interface Farmacia {
   imports: [
     CommonModule,
     FormsModule,
-    IonContent, 
-    IonHeader, 
-    IonToolbar, 
-    IonTitle, 
+    IonContent,
+    IonHeader,
+    IonToolbar,
+    IonTitle,
     IonButtons,
-    IonBackButton, 
-    IonCard, 
-    IonCardContent, 
-    IonItem, 
+    IonBackButton,
+    IonCard,
+    IonCardContent,
+    IonItem,
     IonLabel,
-    IonInput, 
-    IonTextarea, 
-    IonButton, 
-    IonIcon, 
-    IonAlert, 
-    IonRow, 
+    IonInput,
+    IonTextarea,
+    IonButton,
+    IonIcon,
+    IonAlert,
+    IonRow,
     IonCol
   ]
 })
-export class ParceiroPage {
+export class ParceiroPage implements OnInit {
   private router = inject(Router);
+  private partnerService = inject(PartnerService);
 
   parceiro = {
     nomeFantasia: '',
@@ -78,84 +84,158 @@ export class ParceiroPage {
 
   showAlert = false;
   alertMessage = '';
+  enviando = false;
 
-  farmacias: Farmacia[] = [
-    {
-      id: 1,
-      nome: 'Farmácia Solidária Centro',
-      endereco: 'Rua Lírios, 1000',
-      bairro: 'Bela Vista',
-      cidade: 'São Leopoldo - RS',
-      telefone: '(11) 3123-4567',
-      horario: 'Seg-Sex: 8h-20h, Sáb: 8h-14h',
-      latitude: -23.564,
-      longitude: -46.653
-    },
-    {
-      id: 2,
-      nome: 'Farmácia Municipal Ivoti',
-      endereco: 'Av. Presidente Lucena, 2000',
-      bairro: 'Centro',
-      cidade: 'Ivoti - RS',
-      telefone: '(11) 5081-2345',
-      horario: 'Seg-Sáb: 9h-19h',
-      latitude: -23.590,
-      longitude: -46.638
-    },
-    {
-      id: 3,
-      nome: 'Farmácia Esperança',
-      endereco: 'Rua Augusta, 1500',
-      bairro: 'Consolação',
-      cidade: 'Estância Velha - RS',
-      telefone: '(11) 3256-7890',
-      horario: '24 horas',
-      latitude: -23.554,
-      longitude: -46.660
-    },
-    {
-      id: 4,
-      nome: 'Drogaria Saúde em Ação',
-      endereco: 'Av. Interlagos, 4000',
-      bairro: 'Interlagos',
-      cidade: 'Novo Hamburgo',
-      telefone: '(11) 5665-4321',
-      horario: 'Seg-Dom: 8h-22h',
-      latitude: -23.704,
-      longitude: -46.696
-    }
-  ];
+  farmacias: Farmacia[] = [];
+  localizando = false;
+
+  private userLat: number | null = null;
+  private userLng: number | null = null;
+  private rawPartners: PartnerRow[] = [];
 
   constructor() {
     addIcons({
       arrowBackOutline, businessOutline, personOutline, mailOutline,
       callOutline, locationOutline, timeOutline, checkmarkCircleOutline,
-      starOutline, navigateOutline, addOutline
+      starOutline, navigateOutline, addOutline, locateOutline
     });
   }
 
+  ngOnInit() {
+    this.carregarFarmacias();
+    this.obterLocalizacao();
+  }
+
+  ionViewWillEnter() {
+    this.carregarFarmacias();
+  }
+
+  private carregarFarmacias() {
+    this.partnerService.list().subscribe({
+      next: (rows) => {
+        this.rawPartners = rows;
+        this.atualizarFarmacias();
+      },
+      error: () => {},
+    });
+  }
+
+  private atualizarFarmacias() {
+    this.farmacias = this.rawPartners
+      .map((p) => this.toFarmacia(p))
+      .sort((a, b) => {
+        if (a.distancia === null && b.distancia === null) return 0;
+        if (a.distancia === null) return 1;
+        if (b.distancia === null) return -1;
+        return a.distancia - b.distancia;
+      });
+  }
+
+  private toFarmacia(p: PartnerRow): Farmacia {
+    const lat = p.latitude ? Number(p.latitude) : 0;
+    const lng = p.longitude ? Number(p.longitude) : 0;
+    const distancia =
+      this.userLat !== null && this.userLng !== null && (lat !== 0 || lng !== 0)
+        ? this.calcularDistanciaKm(this.userLat, this.userLng, lat, lng)
+        : null;
+    return {
+      id: p.id,
+      nome: p.trade_name,
+      endereco: `${p.address}, ${p.number}`,
+      bairro: p.neighborhood,
+      cidade: `${p.city} - ${p.state}`,
+      telefone: p.phone,
+      horario: p.business_hours,
+      latitude: lat,
+      longitude: lng,
+      distancia,
+    };
+  }
+
+  async obterLocalizacao() {
+    this.localizando = true;
+    try {
+      const pos = await Geolocation.getCurrentPosition({ timeout: 10000 });
+      this.userLat = pos.coords.latitude;
+      this.userLng = pos.coords.longitude;
+      this.atualizarFarmacias();
+    } catch {
+      // permissão negada ou indisponível — exibe lista sem distâncias
+    } finally {
+      this.localizando = false;
+    }
+  }
+
+  private calcularDistanciaKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
   enviarCadastro() {
-    if (!this.parceiro.nomeFantasia || !this.parceiro.responsavel || 
-        !this.parceiro.email || !this.parceiro.endereco) {
+    const p = this.parceiro;
+    if (!p.nomeFantasia || !p.razaoSocial || !p.cnpj || !p.responsavel ||
+        !p.email || !p.telefone || !p.celular || !p.cep || !p.endereco ||
+        !p.numero || !p.bairro || !p.cidade || !p.horarioFuncionamento) {
       this.alertMessage = 'Por favor, preencha todos os campos obrigatórios.';
       this.showAlert = true;
       return;
     }
+    if (p.estado.trim().length !== 2) {
+      this.alertMessage = 'Informe a UF com 2 letras (ex.: RS).';
+      this.showAlert = true;
+      return;
+    }
 
-    console.log('Cadastro de parceiro:', this.parceiro);
-    this.alertMessage = 'Cadastro enviado com sucesso! Entraremos em contato em breve.';
-    this.showAlert = true;
-    setTimeout(() => {
-      this.router.navigate(['/tabs/home']);
-    }, 2000);
+    const payload: CreatePartnerPayload = {
+      tradeName: p.nomeFantasia,
+      legalName: p.razaoSocial,
+      cnpj: p.cnpj,
+      responsible: p.responsavel,
+      email: p.email,
+      phone: p.telefone,
+      mobile: p.celular,
+      cep: p.cep,
+      address: p.endereco,
+      number: p.numero,
+      complement: p.complemento || undefined,
+      neighborhood: p.bairro,
+      city: p.cidade,
+      state: p.estado.trim().toUpperCase(),
+      businessHours: p.horarioFuncionamento,
+      notes: p.observacoes || undefined,
+    };
+
+    this.enviando = true;
+    this.partnerService.create(payload).subscribe({
+      next: () => {
+        this.enviando = false;
+        this.alertMessage = 'Cadastro enviado com sucesso! Entraremos em contato em breve.';
+        this.showAlert = true;
+        setTimeout(() => this.router.navigate(['/tabs/home']), 2000);
+      },
+      error: (err) => {
+        this.enviando = false;
+        this.alertMessage = getApiErrorMessage(err, 'Não foi possível enviar o cadastro.');
+        this.showAlert = true;
+      },
+    });
   }
 
   abrirMapa(lat: number, lng: number) {
-    window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, '_blank');
+    const destino = `${lat},${lng}`;
+    const url = this.userLat !== null && this.userLng !== null
+      ? `https://www.google.com/maps/dir/?api=1&origin=${this.userLat},${this.userLng}&destination=${destino}`
+      : `https://www.google.com/maps/search/?api=1&query=${destino}`;
+    window.open(url, '_blank');
   }
 
   ligar(telefone: string) {
     window.location.href = `tel:${telefone}`;
   }
-
 }

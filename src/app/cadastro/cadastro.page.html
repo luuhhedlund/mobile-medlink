@@ -158,6 +158,7 @@
             <ion-icon name="document-text-outline"></ion-icon>
             <ion-text class="document-label">Documento de identidade (RG/CNH)</ion-text>
           </div>
+          <input type="file" id="identidadeInput" hidden accept="image/*,application/pdf" (change)="onDocumentoSelected($event)">
           <div class="document-content" [class.anexado]="identidade.anexado">
             <div *ngIf="!identidade.anexado" class="document-empty">
               <ion-icon name="cloud-upload-outline"></ion-icon>

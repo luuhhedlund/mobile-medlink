@@ -44,6 +44,10 @@
         <ion-icon name="person-circle-outline" slot="start"></ion-icon>
         <ion-label>Minha Conta</ion-label>
       </ion-item>
+      <ion-item *ngIf="authService.isAdmin()" (click)="navigateAndClose('admin', 'profile-menu')" class="menu-item">
+        <ion-icon name="shield-checkmark-outline" slot="start"></ion-icon>
+        <ion-label>Painel Admin</ion-label>
+      </ion-item>
     </ion-list>
   </ion-content>
 </ion-menu>
@@ -87,6 +91,11 @@
     <ion-tab-button tab="contato">
       <ion-icon name="call-outline"></ion-icon>
       <ion-label>Contato</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="admin" [hidden]="!authService.isAdmin()">
+      <ion-icon name="shield-checkmark-outline"></ion-icon>
+      <ion-label>Admin</ion-label>
     </ion-tab-button>
   </ion-tab-bar>
 </ion-tabs>

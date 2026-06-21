@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -8,14 +8,18 @@ import {
   IonGrid, IonRow, IonCol, IonAlert, IonAvatar, IonSegment, IonSegmentButton
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { 
-  medkitOutline, checkmarkCircleOutline, timeOutline, personOutline, 
+import {
+  medkitOutline, checkmarkCircleOutline, timeOutline, personOutline,
   locationOutline, calendarOutline, closeCircleOutline, createOutline,
   eyeOutline, trashOutline, saveOutline, addOutline, alertCircleOutline,
   flaskOutline, cubeOutline, documentTextOutline, warningOutline,
-  heartOutline, closeOutline, cameraOutline, peopleOutline, lockClosedOutline, 
-  idCardOutline, homeOutline, mailOutline, callOutline, personCircleOutline, 
+  heartOutline, closeOutline, cameraOutline, peopleOutline, lockClosedOutline,
+  idCardOutline, homeOutline, mailOutline, callOutline, personCircleOutline,
   lockOpenOutline, downloadOutline } from 'ionicons/icons';
+import { DonationService } from '../services/donation.service';
+import { UserService } from '../services/user.service';
+import { DonationListItem } from '../models/donation.model';
+import { getApiErrorMessage } from '../services/api-error';
 
 interface MedicamentoDoado {
   id: number;
@@ -59,176 +63,46 @@ interface Usuario {
   styleUrls: ['./admin.page.scss'],
   standalone: true,
   imports: [
-    CommonModule, 
-    FormsModule, 
-    IonContent, 
-    IonCard, 
+    CommonModule,
+    FormsModule,
+    IonContent,
+    IonCard,
     IonCardContent,
-    IonItem, 
-    IonLabel, 
-    IonButton, 
-    IonIcon, 
-    IonChip, 
+    IonItem,
+    IonLabel,
+    IonButton,
+    IonIcon,
+    IonChip,
     IonList,
-    IonHeader, 
-    IonToolbar, 
-    IonTitle, 
-    IonModal, 
+    IonHeader,
+    IonToolbar,
+    IonTitle,
+    IonModal,
     IonButtons,
-    IonInput, 
-    IonTextarea,  
+    IonInput,
+    IonTextarea,
     IonGrid,
-    IonRow, 
-    IonCol, 
-    IonAlert,  
-    IonAvatar, 
-    IonSegment, 
+    IonRow,
+    IonCol,
+    IonAlert,
+    IonAvatar,
+    IonSegment,
     IonSegmentButton
   ]
 })
-export class AdminPage {
+export class AdminPage implements OnInit {
+  private donationService = inject(DonationService);
+  private userService = inject(UserService);
+
   abaPrincipal: 'medicamentos' | 'usuarios' = 'medicamentos';
-  
   segmento: 'pendentes' | 'aprovados' | 'recusados' = 'pendentes';
 
-  baixarDocumento(userId: number, tipo: string) {
-    const nomeArquivo = `documento_usuario_${userId}_${tipo}.pdf`;
-    this.mostrarMensagem(`Download simulado: ${nomeArquivo}`);
-  }
-  
-  medicamentos: MedicamentoDoado[] = [
-    {
-      id: 1,
-      nome: 'Lamitor 100mg',
-      principioAtivo: 'Lamotrigina',
-      concentracao: '100mg',
-      forma: 'Comprimido',
-      laboratorio: 'Torrent Pharma',
-      categoria: 'Anticonvulsivante',
-      validade: '01/2027',
-      tarja: 'Vermelha',
-      quantidade: 2,
-      enderecoDoador: 'Rua das Flores, 123 - RS',
-      foto: 'assets/medicamentos/lamitor-cd',
-      bula: 'bula_lamitor.pdf',
-      status: 'pendente',
-      doador: 'Ana Silva',
-      dataDoacao: '21/04/2025',
-      indicacao: 'Epilepsia e transtorno bipolar',
-      contraIndicacao: 'Hipersensibilidade',
-      cuidados: 'Introdução gradual para evitar reações cutâneas.'
-    },
-    {
-      id: 2,
-      nome: 'Salbutamol spray',
-      principioAtivo: 'Salbutamol',
-      concentracao: '100mcg',
-      forma: 'Spray',
-      laboratorio: 'Glaxo',
-      categoria: 'Broncodilatador',
-      validade: '05/2026',
-      tarja: 'Vermelha',
-      quantidade: 5,
-      enderecoDoador: 'Av. Paulista, 1000 - RS',
-      foto: 'assets/medicamentos/salbutamol.png',
-      bula: 'bula_salbutamol.pdf',
-      status: 'pendente',
-      doador: 'Carlos Souza',
-      dataDoacao: '05/04/2025',
-      indicacao: 'Alívio de falta de ar em crises de asma.',
-      contraIndicacao: 'Hipersensibilidade ao princípio ativo.',
-      cuidados: 'Não exceder a dose recomendada.'
-    },
-    {
-      id: 3,
-      nome: 'Ozempic 1mg',
-      principioAtivo: 'Semaglutida',
-      concentracao: '1mg',
-      forma: 'Injetável',
-      laboratorio: 'Novo Nordisk',
-      categoria: 'Antidiabético',
-      validade: '12/2025',
-      tarja: 'Vermelha',
-      quantidade: 2,
-      enderecoDoador: 'Rua Augusta, 500 - RS',
-      foto: 'assets/medicamentos/ozempic.png',
-      bula: 'bula_ozempic.pdf',
-      status: 'aprovado',
-      doador: 'Mariana Costa',
-      dataDoacao: '28/03/2025',
-      indicacao: 'Tratamento de diabetes mellitus tipo 2.',
-      contraIndicacao: 'Histórico de carcinoma medular de tireoide.',
-      cuidados: 'Aplicar uma vez por semana no mesmo dia.'
-    },
-    {
-      id: 4,
-      nome: 'Levotiroxina 50mcg',
-      principioAtivo: 'Levotiroxina sódica',
-      concentracao: '50mcg',
-      forma: 'Comprimido',
-      laboratorio: 'Sanofi',
-      categoria: 'Hormônio tireoidiano',
-      validade: '03/2026',
-      tarja: 'Sem tarja',
-      quantidade: 5,
-      enderecoDoador: 'Rua Domingos de Morais, 2000 - RS',
-      foto: 'assets/medicamentos/levotiroxina.png',
-      bula: 'bula_levotiroxina.pdf',
-      status: 'aprovado',
-      doador: 'João Pereira',
-      dataDoacao: '20/03/2025',
-      indicacao: 'Hipotireoidismo.',
-      contraIndicacao: 'Insuficiência adrenal não tratada.',
-      cuidados: 'Tomar em jejum pela manhã.'
-    }
-  ];
-
+  medicamentos: MedicamentoDoado[] = [];
   medicamentoEditando: MedicamentoDoado | null = null;
   showEditModal = false;
   fotoPreview: string = '';
 
-  usuarios: Usuario[] = [
-    {
-      id: 1,
-      nome: 'Ana Silva',
-      email: 'ana.silva@email.com',
-      telefone: '(11) 98765-4321',
-      endereco: 'Rua das Flores, 123 - RS',
-      dataCadastro: '15/03/2026',
-      status: 'ativo',
-      documentos: {
-        identidade: '',
-        cartaoSus: '123456789012345'
-      }
-    },
-    {
-      id: 2,
-      nome: 'Carlos Souza',
-      email: 'carlos.souza@email.com',
-      telefone: '(11) 91234-5678',
-      endereco: 'Av. Paulista, 1000 - RS',
-      dataCadastro: '20/03/2025',
-      status: 'ativo',
-      documentos: {
-        identidade: '',
-        cartaoSus: '987654321098765'
-      }
-    },
-    {
-      id: 3,
-      nome: 'Mariana Costa',
-      email: 'mariana.costa@email.com',
-      telefone: '(11) 97654-3210',
-      endereco: 'Rua Augusta, 500 - RS',
-      dataCadastro: '28/03/2025',
-      status: 'bloqueado',
-      documentos: {
-        identidade: '',
-        cartaoSus: '543210987654321'
-      }
-    }
-  ];
-
+  usuarios: Usuario[] = [];
   usuarioSelecionado: Usuario | null = null;
   showUsuarioModal = false;
 
@@ -243,6 +117,91 @@ export class AdminPage {
       personCircleOutline,eyeOutline,lockOpenOutline,closeOutline,mailOutline,callOutline,
       homeOutline,idCardOutline,downloadOutline,saveOutline,timeOutline,trashOutline,addOutline,
       alertCircleOutline,cameraOutline});
+  }
+
+  ngOnInit() {
+    this.carregarMedicamentos();
+    this.carregarUsuarios();
+  }
+
+  ionViewWillEnter() {
+    this.carregarMedicamentos();
+    this.carregarUsuarios();
+  }
+
+  private carregarMedicamentos() {
+    this.donationService.list().subscribe({
+      next: (rows) => (this.medicamentos = rows.map((r) => this.toMedicamento(r))),
+      error: (err) => this.mostrarMensagem(getApiErrorMessage(err, 'Erro ao carregar doações.')),
+    });
+  }
+
+  private carregarUsuarios() {
+    this.userService.list().subscribe({
+      next: (rows) => (this.usuarios = rows.map((u) => ({
+        id: u.id,
+        nome: u.name,
+        email: u.email,
+        telefone: u.phone,
+        endereco: '',
+        dataCadastro: this.formatarData(u.created_at),
+        status: u.status,
+        documentos: { identidade: '', cartaoSus: '' },
+      }))),
+      error: (err) => this.mostrarMensagem(getApiErrorMessage(err, 'Erro ao carregar usuários.')),
+    });
+  }
+
+  private toMedicamento(r: DonationListItem): MedicamentoDoado {
+    return {
+      id: r.id,
+      nome: r.name,
+      principioAtivo: r.activeIngredient,
+      concentracao: r.concentration,
+      forma: r.dosageForm,
+      laboratorio: r.laboratory,
+      categoria: r.category,
+      validade: this.validadeMesAno(r.expirationDate),
+      tarja: r.tarja,
+      quantidade: r.quantity,
+      enderecoDoador: r.donorAddress,
+      foto: '',
+      bula: '',
+      status: r.status,
+      doador: r.donorName ?? '—',
+      dataDoacao: this.formatarData(r.createdAt),
+      indicacao: r.indication ?? '',
+      contraIndicacao: r.contraindication ?? '',
+      cuidados: r.careNotes ?? '',
+    };
+  }
+
+  private formatarData(value: string): string {
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? value : d.toLocaleDateString('pt-BR');
+  }
+
+  // 'YYYY-MM-DD' -> 'MM/YYYY'
+  private validadeMesAno(date: string): string {
+    const p = (date ?? '').split('-');
+    return p.length >= 2 ? `${p[1]}/${p[0]}` : date;
+  }
+
+  // 'MM/YYYY' -> 'YYYY-MM-01'
+  private validadeParaData(mesAno: string): string {
+    const p = (mesAno ?? '').split('/');
+    return p.length === 2 ? `${p[1]}-${p[0].padStart(2, '0')}-01` : mesAno;
+  }
+
+  baixarDocumento(_userId: number, _tipo: string) {
+    if (this.usuarioSelecionado?.documentos.identidade) {
+      const link = document.createElement('a');
+      link.href = this.usuarioSelecionado.documentos.identidade;
+      link.download = `documento_${this.usuarioSelecionado.id}.png`;
+      link.click();
+    } else {
+      this.mostrarMensagem('Nenhum documento disponível para este usuário.');
+    }
   }
 
   get estoqueTotal(): number {
@@ -264,18 +223,33 @@ export class AdminPage {
   }
 
   aprovarDoacao(med: MedicamentoDoado) {
-    med.status = 'aprovado';
-    this.mostrarMensagem(`Doação de ${med.nome} aprovada com sucesso!`);
+    this.donationService.updateStatus(med.id, 'aprovado').subscribe({
+      next: () => {
+        this.carregarMedicamentos();
+        this.mostrarMensagem(`Doação de ${med.nome} aprovada com sucesso!`);
+      },
+      error: (err) => this.mostrarMensagem(getApiErrorMessage(err, 'Não foi possível aprovar.')),
+    });
   }
 
   recusarDoacao(med: MedicamentoDoado) {
-    med.status = 'recusado';
-    this.mostrarMensagem(`Doação de ${med.nome} recusada.`);
+    this.donationService.updateStatus(med.id, 'recusado').subscribe({
+      next: () => {
+        this.carregarMedicamentos();
+        this.mostrarMensagem(`Doação de ${med.nome} recusada.`);
+      },
+      error: (err) => this.mostrarMensagem(getApiErrorMessage(err, 'Não foi possível recusar.')),
+    });
   }
 
   marcarConcluido(med: MedicamentoDoado) {
-    med.status = 'concluido';
-    this.mostrarMensagem(`Retirada de ${med.nome} confirmada.`);
+    this.donationService.updateStatus(med.id, 'concluido').subscribe({
+      next: () => {
+        this.carregarMedicamentos();
+        this.mostrarMensagem(`Retirada de ${med.nome} confirmada.`);
+      },
+      error: (err) => this.mostrarMensagem(getApiErrorMessage(err, 'Não foi possível confirmar a retirada.')),
+    });
   }
 
   editarMedicamento(med: MedicamentoDoado) {
@@ -312,16 +286,32 @@ export class AdminPage {
   }
 
   salvarEdicao() {
-    if (this.medicamentoEditando) {
-      const index = this.medicamentos.findIndex(m => m.id === this.medicamentoEditando!.id);
-      if (index !== -1) {
-        this.medicamentos[index] = { ...this.medicamentoEditando };
-      }
-      this.showEditModal = false;
-      this.medicamentoEditando = null;
-      this.fotoPreview = '';
-      this.mostrarMensagem('Informações atualizadas com sucesso!');
-    }
+    if (!this.medicamentoEditando) return;
+    const m = this.medicamentoEditando;
+    this.donationService.update(m.id, {
+      name: m.nome,
+      activeIngredient: m.principioAtivo,
+      concentration: m.concentracao,
+      dosageForm: m.forma,
+      laboratory: m.laboratorio,
+      category: m.categoria,
+      tarja: m.tarja,
+      quantity: Number(m.quantidade),
+      expirationDate: this.validadeParaData(m.validade),
+      requiresPrescription: m.tarja !== 'Sem tarja',
+      indication: m.indicacao || undefined,
+      contraindication: m.contraIndicacao || undefined,
+      careNotes: m.cuidados || undefined,
+    }).subscribe({
+      next: () => {
+        this.showEditModal = false;
+        this.medicamentoEditando = null;
+        this.fotoPreview = '';
+        this.carregarMedicamentos();
+        this.mostrarMensagem('Informações atualizadas com sucesso!');
+      },
+      error: (err) => this.mostrarMensagem(getApiErrorMessage(err, 'Não foi possível salvar as alterações.')),
+    });
   }
 
   get totalUsuarios(): number {
@@ -337,18 +327,46 @@ export class AdminPage {
   }
 
   verUsuario(usuario: Usuario) {
-    this.usuarioSelecionado = { ...usuario };
-    this.showUsuarioModal = true;
+    // Fetch the full record (address, SUS card, identity document) for the modal.
+    this.userService.getById(usuario.id).subscribe({
+      next: (u) => {
+        this.usuarioSelecionado = {
+          id: u.id,
+          nome: u.name,
+          email: u.email,
+          telefone: u.phone,
+          endereco: `${u.address}, ${u.number} - ${u.neighborhood}, ${u.city}/${u.state}`,
+          dataCadastro: this.formatarData(u.createdAt),
+          status: u.status,
+          documentos: {
+            identidade: u.identityDocument ?? '',
+            cartaoSus: u.susCardNumber,
+          },
+        };
+        this.showUsuarioModal = true;
+      },
+      error: (err) => this.mostrarMensagem(getApiErrorMessage(err, 'Erro ao carregar usuário.')),
+    });
   }
 
   bloquearUsuario(usuario: Usuario) {
-    usuario.status = 'bloqueado';
-    this.mostrarMensagem(`Usuário ${usuario.nome} bloqueado.`);
+    this.userService.updateStatus(usuario.id, 'bloqueado').subscribe({
+      next: () => {
+        usuario.status = 'bloqueado';
+        this.mostrarMensagem(`Usuário ${usuario.nome} bloqueado.`);
+      },
+      error: (err) => this.mostrarMensagem(getApiErrorMessage(err, 'Não foi possível bloquear.')),
+    });
   }
 
   desbloquearUsuario(usuario: Usuario) {
-    usuario.status = 'ativo';
-    this.mostrarMensagem(`Usuário ${usuario.nome} desbloqueado.`);
+    this.userService.updateStatus(usuario.id, 'ativo').subscribe({
+      next: () => {
+        usuario.status = 'ativo';
+        this.mostrarMensagem(`Usuário ${usuario.nome} desbloqueado.`);
+      },
+      error: (err) => this.mostrarMensagem(getApiErrorMessage(err, 'Não foi possível desbloquear.')),
+    });
   }
 
   mostrarMensagem(mensagem: string) {

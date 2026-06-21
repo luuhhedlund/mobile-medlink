@@ -1,4 +1,4 @@
-import { Component, inject, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, inject, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -8,6 +8,7 @@ import {
   IonButtons, IonHeader, IonSegment, IonSegmentButton,
   IonList, IonChip
 } from '@ionic/angular/standalone';
+import { ToastController } from '@ionic/angular/standalone';
 import { FormsModule } from '@angular/forms';
 import { addIcons } from 'ionicons';
 import {
@@ -19,17 +20,25 @@ import {
   closeCircleOutline, alertCircleOutline, warningOutline,
   cardOutline, documentAttachOutline, downloadOutline, cloudUploadOutline
 } from 'ionicons/icons';
+import { Camera } from '@capacitor/camera';
+import { AuthService } from '../services/auth.service';
+import { UserService } from '../services/user.service';
+import { DonationService } from '../services/donation.service';
+import { RequestService } from '../services/request.service';
+import { PublicUser } from '../models/user.model';
+import { getApiErrorMessage } from '../services/api-error';
 
 interface HistoricoItem {
   id: string;
   nome: string;
   data: string;
-  status: 'concluído' | 'pendente' | 'entregue';
+  status: string;
   tipo: 'doacao' | 'solicitacao';
 }
 
 interface SolicitacaoAtiva {
-  id: string;
+  id: string;       // donation id (for "ver medicamento")
+  requestId: number; // request id (for cancellation)
   nome: string;
   dataSolicitacao: string;
   timestamp: number;
@@ -43,68 +52,69 @@ interface SolicitacaoAtiva {
   imports: [
     CommonModule,
     FormsModule,
-    IonContent, 
-    IonCard, 
-    IonCardContent, 
-    IonIcon, 
+    IonContent,
+    IonCard,
+    IonCardContent,
+    IonIcon,
     IonButton,
-    IonItem, 
-    IonLabel, 
-    IonAvatar, 
-    IonGrid, 
-    IonRow, 
+    IonItem,
+    IonLabel,
+    IonAvatar,
+    IonGrid,
+    IonRow,
     IonCol,
-    IonAlert, 
-    IonInput, 
-    IonModal, 
-    IonToolbar, 
+    IonAlert,
+    IonInput,
+    IonModal,
+    IonToolbar,
     IonTitle,
-    IonButtons, 
-    IonHeader, 
-    IonSegment, 
+    IonButtons,
+    IonHeader,
+    IonSegment,
     IonSegmentButton,
-    IonList, 
+    IonList,
     IonChip
   ]
 })
-export class PerfilPage {
+export class PerfilPage implements OnInit {
   private router = inject(Router);
+  private authService = inject(AuthService);
+  private userService = inject(UserService);
+  private donationService = inject(DonationService);
+  private requestService = inject(RequestService);
+  private toastController = inject(ToastController);
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 
+  // The logged-in user record (kept for profile updates).
+  private perfilUser: PublicUser | null = null;
+
   usuario = {
-    nome: 'Ana Silva',
-    email: 'ana.silva@email.com',
-    telefone: '(11) 98765-4321',
-    endereco: 'Rua das Flores, 123 - Novo Hamburgo, RS',
-    dataCadastro: '15/03/2026',
-    foto: 'assets/avatar.png',
-    cartaoSus: '123456789012345',        
-    documentoNome: 'rg_ana_silva.pdf',      
-    documentoBase64: '',                   
-    documentoTipo: 'application/pdf'      
+    nome: '',
+    email: '',
+    telefone: '',
+    endereco: '',
+    dataCadastro: '',
+    foto: 'assets/ana-silva.webp',
+    cartaoSus: '',
+    documentoNome: '',
+    documentoBase64: '',
+    documentoTipo: ''
   };
 
   estatisticas = {
-    doacoes: 3,
-    solicitacoes: 3
+    doacoes: 0,
+    solicitacoes: 0
   };
 
   solicitacaoAtiva: SolicitacaoAtiva | null = null;
   podeCancelar: boolean = true;
 
-  historico: HistoricoItem[] = [
-    { id: '1', nome: 'Amoxilina 500mg', data: '10/04/2026', status: 'concluído', tipo: 'doacao' },
-    { id: '2', nome: 'Salbutamol Xarope', data: '05/04/2026', status: 'entregue', tipo: 'solicitacao' },
-    { id: '3', nome: 'Ozempic 1,34mg', data: '28/03/2026', status: 'concluído', tipo: 'doacao' },
-    { id: '4', nome: 'Lamitor 100mg', data: '20/03/2026', status: 'pendente', tipo: 'solicitacao' },
-    { id: '5', nome: 'Prozac 20mg', data: '15/03/2026', status: 'concluído', tipo: 'doacao' },
-    { id: '6', nome: 'Forxiga 10mg', data: '10/03/2026', status: 'entregue', tipo: 'solicitacao' }
-  ];
+  historico: HistoricoItem[] = [];
 
   segmentValue: 'doacoes' | 'solicitacoes' = 'doacoes';
 
   isEditModalOpen = false;
-  editando: any = {}; 
+  editando: any = {};
 
   showLogoutAlert = false;
   showCancelAlert = false;
@@ -121,26 +131,131 @@ export class PerfilPage {
       cloudUploadOutline, checkmarkOutline, notificationsOutline,
       lockClosedOutline, documentTextOutline
     });
+  }
 
-    const agora = Date.now();
-    const duasHorasAtras = new Date(agora - 2 * 60 * 60 * 1000);
-    this.solicitacaoAtiva = {
-      id: 'lamitor', 
-      nome: 'Lamitor 100 mg',
-      dataSolicitacao: this.formatarData(duasHorasAtras),
-      timestamp: duasHorasAtras.getTime()
+  ngOnInit() {
+    this.carregarPerfil();
+  }
+
+  ionViewWillEnter() {
+    if (this.authService.isAuthenticated()) {
+      this.carregarPerfil();
+    } else {
+      this.router.navigate(['/tabs/login']);
+    }
+  }
+
+  private carregarPerfil() {
+    this.authService.me().subscribe({
+      next: (user) => {
+        this.perfilUser = user;
+        this.aplicarUsuario(user);
+        this.carregarHistorico(user);
+      },
+      error: (err) => {
+        this.mostrarToast(getApiErrorMessage(err, 'Sessão expirada. Faça login novamente.'));
+        this.router.navigate(['/tabs/login']);
+      },
+    });
+  }
+
+  private aplicarUsuario(user: PublicUser) {
+    this.usuario = {
+      nome: user.name,
+      email: user.email,
+      telefone: user.phone,
+      endereco: `${user.address}, ${user.number} - ${user.neighborhood}, ${user.city}/${user.state}`,
+      dataCadastro: this.formatarDataCurta(user.createdAt),
+      foto: user.photo ?? 'assets/ana-silva.webp',
+      cartaoSus: user.susCardNumber,
+      documentoNome: user.identityDocumentName ?? '',
+      documentoBase64: user.identityDocument ?? '',
+      documentoTipo: user.identityDocumentType ?? '',
     };
-    this.verificarPrazoCancelamento();
+  }
+
+  private carregarHistorico(user: PublicUser) {
+    // Donations made by this user.
+    this.donationService.list().subscribe({
+      next: (donations) => {
+        const minhas = donations.filter((d) => d.donorId === user.id);
+        const doacoes: HistoricoItem[] = minhas.map((d) => ({
+          id: String(d.id),
+          nome: `${d.name} ${d.concentration}`.trim(),
+          data: this.formatarDataCurta(d.createdAt),
+          status: this.statusDoacao(d.status),
+          tipo: 'doacao',
+        }));
+        this.estatisticas.doacoes = doacoes.length;
+        this.mesclarHistorico(doacoes, 'doacao');
+      },
+      error: () => {},
+    });
+
+    // Requests made by this user.
+    this.requestService.list().subscribe({
+      next: (requests) => {
+        const solicitacoes: HistoricoItem[] = requests.map((r) => ({
+          id: String(r.donation_id),
+          nome: r.donation_name ?? 'Medicamento',
+          data: this.formatarDataCurta(r.requested_at),
+          status: r.status,
+          tipo: 'solicitacao',
+        }));
+        this.estatisticas.solicitacoes = solicitacoes.length;
+        this.mesclarHistorico(solicitacoes, 'solicitacao');
+
+        // The most recent pending request becomes the active tracker.
+        const ativa = requests.find((r) => r.status === 'pendente');
+        if (ativa) {
+          const ts = new Date(ativa.requested_at).getTime();
+          this.solicitacaoAtiva = {
+            id: String(ativa.donation_id),
+            requestId: ativa.id,
+            nome: ativa.donation_name ?? 'Medicamento',
+            dataSolicitacao: this.formatarData(new Date(ts)),
+            timestamp: ts,
+          };
+          this.verificarPrazoCancelamento();
+        } else {
+          this.solicitacaoAtiva = null;
+        }
+      },
+      error: () => {},
+    });
+  }
+
+  private mesclarHistorico(items: HistoricoItem[], tipo: 'doacao' | 'solicitacao') {
+    this.historico = [...this.historico.filter((i) => i.tipo !== tipo), ...items];
+  }
+
+  private statusDoacao(status: string): string {
+    switch (status) {
+      case 'aprovado':
+      case 'concluido':
+        return 'concluído';
+      case 'pendente':
+        return 'pendente';
+      case 'recusado':
+        return 'recusado';
+      default:
+        return status;
+    }
   }
 
   private formatarData(date: Date): string {
-    return date.toLocaleDateString('pt-BR') + ' ' + date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleDateString('pt-BR') + ' ' +
+      date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  private formatarDataCurta(value: string): string {
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? value : d.toLocaleDateString('pt-BR');
   }
 
   verificarPrazoCancelamento() {
     if (!this.solicitacaoAtiva) return;
-    const agora = Date.now();
-    const diffHoras = (agora - this.solicitacaoAtiva.timestamp) / (1000 * 60 * 60);
+    const diffHoras = (Date.now() - this.solicitacaoAtiva.timestamp) / (1000 * 60 * 60);
     this.podeCancelar = diffHoras <= 5;
   }
 
@@ -149,22 +264,26 @@ export class PerfilPage {
   }
 
   cancelarSolicitacao() {
+    if (!this.solicitacaoAtiva) return;
     if (!this.podeCancelar) {
       this.presentAlert('Cancelamento não permitido', 'O prazo de 5 horas já expirou. Não é possível cancelar esta solicitação.');
       return;
     }
     this.cancelAlertMessage = 'Tem certeza que deseja cancelar esta solicitação? Esta ação não pode ser desfeita.';
     this.cancelAlertButtons = [
-      {
-        text: 'Cancelar',
-        role: 'cancel'
-      },
+      { text: 'Cancelar', role: 'cancel' },
       {
         text: 'Confirmar',
         handler: () => {
-          console.log('Solicitação cancelada:', this.solicitacaoAtiva);
-          this.solicitacaoAtiva = null;
-          this.presentAlert('Cancelado', 'Solicitação cancelada com sucesso.');
+          const reqId = this.solicitacaoAtiva!.requestId;
+          this.requestService.cancel(reqId).subscribe({
+            next: () => {
+              this.solicitacaoAtiva = null;
+              this.presentAlert('Cancelado', 'Solicitação cancelada com sucesso.');
+              if (this.perfilUser) this.carregarHistorico(this.perfilUser);
+            },
+            error: (err) => this.presentAlert('Erro', getApiErrorMessage(err, 'Não foi possível cancelar.')),
+          });
         }
       }
     ];
@@ -203,18 +322,28 @@ export class PerfilPage {
   }
 
   salvarEdicao() {
-    this.usuario.nome = this.editando.nome;
-    this.usuario.email = this.editando.email;
-    this.usuario.telefone = this.editando.telefone;
-    this.usuario.endereco = this.editando.endereco;
-    this.usuario.cartaoSus = this.editando.cartaoSus;
-    if (this.editando.documentoBase64) {
-      this.usuario.documentoBase64 = this.editando.documentoBase64;
-      this.usuario.documentoNome = this.editando.documentoNome;
-      this.usuario.documentoTipo = this.editando.documentoTipo;
-    }
-    this.isEditModalOpen = false;
-    this.presentAlert('Sucesso', 'Perfil atualizado com sucesso!');
+    if (!this.perfilUser) return;
+    const u = this.perfilUser;
+    this.userService.update(u.id, {
+      name: this.editando.nome,
+      phone: this.editando.telefone,
+      cep: u.cep,
+      address: this.editando.endereco || u.address,
+      number: u.number,
+      complement: u.complement ?? undefined,
+      neighborhood: u.neighborhood,
+      city: u.city,
+      state: u.state,
+      susCardNumber: this.editando.cartaoSus,
+    }).subscribe({
+      next: (updated) => {
+        this.perfilUser = updated;
+        this.aplicarUsuario(updated);
+        this.isEditModalOpen = false;
+        this.presentAlert('Sucesso', 'Perfil atualizado com sucesso!');
+      },
+      error: (err) => this.presentAlert('Erro', getApiErrorMessage(err, 'Não foi possível atualizar o perfil.')),
+    });
   }
 
   fecharModal() {
@@ -262,13 +391,46 @@ export class PerfilPage {
     }
   }
 
+  async tirarFotoPerfil() {
+    if (!this.perfilUser) return;
+    try {
+      const result = await Camera.takePhoto({ quality: 85 });
+      if (!result.webPath) return;
+      const dataUrl = await fetch(result.webPath)
+        .then(r => r.blob())
+        .then(blob => new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        }));
+      const u = this.perfilUser;
+      this.userService.update(u.id, {
+        name: u.name, phone: u.phone, cep: u.cep,
+        address: u.address, number: u.number,
+        complement: u.complement ?? undefined,
+        neighborhood: u.neighborhood, city: u.city, state: u.state,
+        susCardNumber: u.susCardNumber,
+        photoBase64: dataUrl,
+        photoName: 'perfil.jpg',
+        photoType: 'image/jpeg',
+      }).subscribe({
+        next: (updated) => {
+          this.perfilUser = updated;
+          this.usuario.foto = dataUrl;
+        },
+        error: (err) => this.presentAlert('Erro', getApiErrorMessage(err, 'Não foi possível salvar a foto.')),
+      });
+    } catch { /* cancelado */ }
+  }
+
   confirmarLogout() {
     this.showLogoutAlert = true;
   }
 
   logout() {
-    console.log('Usuário deslogado');
-    this.router.navigate(['/tabs/home']);
+    this.authService.logout();
+    this.router.navigate(['/tabs/login']);
   }
 
   irParaAjuda() {
@@ -280,11 +442,29 @@ export class PerfilPage {
   }
 
   getStatusColor(status: string): string {
-    switch(status) {
-      case 'concluído': return 'success';
-      case 'entregue': return 'primary';
-      case 'pendente': return 'warning';
-      default: return 'medium';
+    switch (status) {
+      case 'concluído':
+      case 'entregue':
+        return 'success';
+      case 'aprovado':
+        return 'primary';
+      case 'pendente':
+        return 'warning';
+      case 'recusado':
+      case 'cancelado':
+        return 'danger';
+      default:
+        return 'medium';
     }
+  }
+
+  private async mostrarToast(message: string) {
+    const toast = await this.toastController.create({
+      message,
+      duration: 3000,
+      color: 'danger',
+      position: 'top',
+    });
+    await toast.present();
   }
 }

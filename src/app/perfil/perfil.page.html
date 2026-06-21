@@ -4,8 +4,8 @@
       <ion-avatar class="profile-avatar">
         <img [src]="usuario.foto" alt="Avatar" (error)="usuario.foto = 'assets/ana-silva.webp'" />
       </ion-avatar>
-      <ion-button fill="clear" class="edit-avatar-btn" (click)="abrirEdicao()">
-        <ion-icon name="create-outline" slot="icon-only"></ion-icon>
+      <ion-button fill="clear" class="edit-avatar-btn" (click)="tirarFotoPerfil()">
+        <ion-icon name="camera-outline" slot="icon-only"></ion-icon>
       </ion-button>
     </div>
     <h2>{{ usuario.nome }}</h2>
