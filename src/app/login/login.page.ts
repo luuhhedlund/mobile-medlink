@@ -67,6 +67,12 @@ export class LoginPage {
     this.router.navigate(['/tabs/cadastro']);
   }
 
+  ionViewWillEnter() {
+    this.email = '';
+    this.senha = '';
+    this.showPassword = false;
+  }
+
   togglePassword() {
     this.showPassword = !this.showPassword;
   }
